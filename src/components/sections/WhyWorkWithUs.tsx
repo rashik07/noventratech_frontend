@@ -9,11 +9,11 @@ import {
   Headphones,
   CheckCircle2,
   ArrowRight,
-  Sparkles,
   Code2,
   TrendingUp,
 } from "lucide-react";
 import Link from "next/link";
+import { SectionHeading, Highlight } from "@/components/ui/SectionHeading";
 
 const keyPillars = [
   {
@@ -47,10 +47,10 @@ const keyPillars = [
     description:
       "Security by design with OWASP best practices, automated testing suites, data privacy compliance, and rigorous code audits safeguarding every release.",
     badge: "Security-First",
-    color: "from-emerald-500/10 to-emerald-500/5",
-    accentColor: "text-emerald-600",
-    borderColor: "hover:border-emerald-500/30",
-    iconBg: "bg-emerald-500/10",
+    color: "from-teal-500/10 to-teal-500/5",
+    accentColor: "text-[#008080]",
+    borderColor: "hover:border-[#008080]/30",
+    iconBg: "bg-[#008080]/10",
   },
   {
     id: "transparency",
@@ -59,10 +59,10 @@ const keyPillars = [
     description:
       "Work directly with senior engineers and product managers. Transparent progress tracking, open Slack channels, and zero hidden costs keep you fully in control.",
     badge: "Client-Centric",
-    color: "from-blue-500/10 to-blue-500/5",
-    accentColor: "text-blue-600",
-    borderColor: "hover:border-blue-500/30",
-    iconBg: "bg-blue-500/10",
+    color: "from-orange-500/10 to-orange-500/5",
+    accentColor: "text-[#FF6600]",
+    borderColor: "hover:border-[#FF6600]/30",
+    iconBg: "bg-[#FF6600]/10",
   },
   {
     id: "scalability",
@@ -71,10 +71,10 @@ const keyPillars = [
     description:
       "Engineered to scale from your first 1,000 users to millions seamlessly with modular microservices, optimized database schemas, and cloud resilience.",
     badge: "Built to Scale",
-    color: "from-purple-500/10 to-purple-500/5",
-    accentColor: "text-purple-600",
-    borderColor: "hover:border-purple-500/30",
-    iconBg: "bg-purple-500/10",
+    color: "from-teal-500/10 to-teal-500/5",
+    accentColor: "text-[#008080]",
+    borderColor: "hover:border-[#008080]/30",
+    iconBg: "bg-[#008080]/10",
   },
   {
     id: "support",
@@ -83,10 +83,10 @@ const keyPillars = [
     description:
       "Our partnership doesn't end at deployment. We provide continuous monitoring, uptime guarantees, proactive security patches, and ongoing performance tuning.",
     badge: "Long-term Partner",
-    color: "from-cyan-500/10 to-cyan-500/5",
-    accentColor: "text-cyan-600",
-    borderColor: "hover:border-cyan-500/30",
-    iconBg: "bg-cyan-500/10",
+    color: "from-orange-500/10 to-orange-500/5",
+    accentColor: "text-[#FF6600]",
+    borderColor: "hover:border-[#FF6600]/30",
+    iconBg: "bg-[#FF6600]/10",
   },
 ];
 
@@ -124,41 +124,11 @@ export function WhyWorkWithUs() {
       <div className="absolute bottom-10 right-1/4 w-96 h-96 bg-[#FF6600]/5 rounded-full blur-3xl pointer-events-none -z-10" />
 
       <div className="container mx-auto px-4 md:px-8 relative z-10">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#008080]/10 text-[#008080] text-xs font-semibold uppercase tracking-wider mb-4 border border-[#008080]/20"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Why Work With Us</span>
-          </motion.div>
-
-          <motion.h2
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-3xl md:text-5xl font-bold mb-6 text-slate-900 tracking-tight leading-tight"
-          >
-            Your Trusted Partner in{" "}
-            <span className="text-[#008080]">Engineering Excellence</span> &amp;{" "}
-            <span className="text-[#FF6600]">Innovation</span>
-          </motion.h2>
-
-          <motion.p
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-slate-600 text-base md:text-lg leading-relaxed"
-          >
-            We combine high-caliber software engineering, business acumen, and agile velocity to transform ambitious ideas into secure, scalable, market-leading digital products.
-          </motion.p>
-        </div>
+        <SectionHeading
+          eyebrow="Why work with us"
+          title={<>Your trusted partner in <Highlight>engineering excellence</Highlight></>}
+          description="We combine senior engineering, business sense and agile speed to turn ambitious ideas into secure, scalable digital products."
+        />
 
         {/* Feature Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mb-16">
@@ -256,7 +226,7 @@ export function WhyWorkWithUs() {
 
               <div className="flex flex-wrap gap-4">
                 <Link
-                  href="#contact"
+                  href="/#contact"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#FF6600] hover:bg-[#e65c00] text-white font-semibold text-sm transition-all shadow-lg shadow-[#FF6600]/20"
                 >
                   <span>Start Your Project</span>
@@ -301,5 +271,3 @@ export function WhyWorkWithUs() {
   );
 }
 
-// Retain alias for existing consumers
-export { WhyWorkWithUs as WhyChooseUs };

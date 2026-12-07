@@ -6,6 +6,7 @@ import { Menu, X, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { LanguageSelector } from "@/components/ui/LanguageSelector";
+import { PRODUCTS as products } from "@/lib/products";
 
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -38,23 +39,17 @@ export function Navbar() {
     { name: "Digital Marketing Solution", href: "/services/digital-marketing", description: "Grow your online presence." },
   ];
 
-  const products = [
-    { name: "NovenPOS", href: "/products/novenpos", description: "Advanced Point of Sale System" },
-    { name: "EIMS", href: "/products/eims", description: "Education Institute Management System" },
-    { name: "NovenHRM", href: "/products/novenhrm", description: "Comprehensive HR Management" },
-    { name: "NovenCommerce", href: "/products/novencommerce", description: "E-Commerce Solution With POS Integration" },
-  ];
 
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? "glass py-4 shadow-sm" : "bg-transparent py-6"
+        isScrolled ? "glass py-3 shadow-sm" : "bg-transparent py-4"
       }`}
     >
       <div className="container mx-auto px-4 md:px-8 flex items-center justify-between">
         {/* Logo */}
         <Link href="/" className="flex items-center space-x-2">
-          <div className="flex items-center justify-center relative w-40 h-14 md:w-56 md:h-20">
+          <div className="flex items-center justify-center relative w-36 h-12 md:w-44 md:h-14">
             <Image src="/nlogo.png" alt="NoventraTech Logo" fill priority className="object-contain" sizes="(max-width: 768px) 160px, 224px" />
           </div>
         </Link>
@@ -62,11 +57,11 @@ export function Navbar() {
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center space-x-8">
           <div className="relative group">
-            <button className="flex items-center space-x-1 text-sm font-medium text-slate-600 hover:text-[#008080] transition-colors py-4">
+            <button type="button" aria-haspopup="true" className="flex items-center space-x-1 text-sm font-medium text-slate-600 hover:text-[#008080] focus-visible:text-[#008080] transition-colors py-4">
               <span>Services</span>
-              <ChevronDown className="w-4 h-4 transition-transform group-hover:rotate-180" />
+              <ChevronDown className="w-4 h-4 transition-transform group-hover:rotate-180 group-focus-within:rotate-180" />
             </button>
-            <div className="absolute top-[80%] left-0 w-80 pt-4 hidden group-hover:block">
+            <div className="absolute top-[80%] left-0 w-80 pt-4 hidden group-hover:block group-focus-within:block">
               <div className="bg-white rounded-xl shadow-lg border border-slate-100 overflow-hidden flex flex-col p-2 animate-in fade-in slide-in-from-top-2 duration-200">
                 <div className="grid grid-cols-2 gap-1">
                   {services.map((service) => (
@@ -88,11 +83,11 @@ export function Navbar() {
             </div>
           </div>
           <div className="relative group">
-            <button className="flex items-center space-x-1 text-sm font-medium text-slate-600 hover:text-[#008080] transition-colors py-4">
+            <button type="button" aria-haspopup="true" className="flex items-center space-x-1 text-sm font-medium text-slate-600 hover:text-[#008080] focus-visible:text-[#008080] transition-colors py-4">
               <span>Products</span>
-              <ChevronDown className="w-4 h-4 transition-transform group-hover:rotate-180" />
+              <ChevronDown className="w-4 h-4 transition-transform group-hover:rotate-180 group-focus-within:rotate-180" />
             </button>
-            <div className="absolute top-[80%] left-0 w-64 pt-4 hidden group-hover:block">
+            <div className="absolute top-[80%] left-0 w-64 pt-4 hidden group-hover:block group-focus-within:block">
               <div className="bg-white rounded-xl shadow-lg border border-slate-100 overflow-hidden flex flex-col p-2 animate-in fade-in slide-in-from-top-2 duration-200">
                 {products.map((product) => (
                   <Link
@@ -126,8 +121,8 @@ export function Navbar() {
         <div className="hidden md:flex items-center space-x-4">
           <LanguageSelector />
           <Link
-            href="#contact"
-            className="px-6 py-2.5 rounded-full bg-[#FF6600] hover:bg-[#e65c00] text-white font-medium transition-all shadow-[0_4px_14px_0_rgba(37,99,235,0.39)] hover:shadow-[0_6px_20px_rgba(37,99,235,0.23)] inline-block"
+            href="/#contact"
+            className="px-6 py-2.5 rounded-full bg-[#FF6600] hover:bg-[#e65c00] text-white font-medium transition-all shadow-[0_4px_14px_0_rgba(255,102,0,0.35)] hover:shadow-[0_6px_20px_rgba(255,102,0,0.45)] inline-block"
           >
             Get Started
           </Link>
@@ -229,7 +224,7 @@ export function Navbar() {
             ))}
             <div className="p-6 bg-slate-50">
               <Link
-                href="#contact"
+                href="/#contact"
                 className="block w-full text-center px-6 py-3 rounded-full bg-[#FF6600] text-white font-medium shadow-md"
                 onClick={() => setIsMobileMenuOpen(false)}
               >

@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Mail, Phone, MapPin, Send, CheckCircle2 } from "lucide-react";
+import { Mail, MapPin, Send, CheckCircle2 } from "lucide-react";
 import { sendContactEmail } from "@/app/actions/contact";
+import { SectionHeading, Highlight } from "@/components/ui/SectionHeading";
 
 export function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -33,16 +34,17 @@ export function Contact() {
           
           {/* Contact Info */}
           <div className="w-full lg:w-1/2">
-            <h2 className="text-3xl md:text-5xl font-bold mb-6 text-slate-900">
-              Let's Build Something <span className="text-[#008080]">Amazing Together</span>
-            </h2>
-            <p className="text-slate-600 text-lg mb-12">
-              Ready to start your next big project? Get in touch with our team of experts to discuss your ideas and requirements.
-            </p>
+            <SectionHeading
+              align="left"
+              eyebrow="Contact us"
+              title={<>Let&apos;s build something <Highlight>amazing together</Highlight></>}
+              description="Ready to start your next project, or want a demo of one of our products? Talk to our team about your ideas and requirements."
+              className="mb-12"
+            />
 
             <div className="space-y-6">
               <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 rounded-xl bg-[#008080]/20 flex items-center justify-center text-[#008080] shrink-0 border border-teal-200">
+                <div className="w-12 h-12 rounded-xl bg-[#008080]/10 flex items-center justify-center text-[#008080] shrink-0 border border-[#008080]/20">
                   <Mail className="w-6 h-6" />
                 </div>
                 <div>
@@ -54,27 +56,27 @@ export function Contact() {
               </div>
               
               <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center text-purple-600 shrink-0 border border-purple-200">
+                <div className="w-12 h-12 rounded-xl bg-[#FF6600]/10 flex items-center justify-center text-[#FF6600] shrink-0 border border-[#FF6600]/20">
                   <MapPin className="w-6 h-6" />
                 </div>
                 <div>
                   <h4 className="text-slate-900 font-bold text-lg mb-1">Bangladesh Office</h4>
                   <p className="text-slate-600">Road:2, Kallyanpur, Dhaka-1207, Bangladesh</p>
                   <p className="text-slate-600 text-sm mt-1">
-                    Phone: <a href="tel:+8801724618480" className="hover:text-purple-600 transition-colors">+88017-24618480</a>
+                    Phone: <a href="tel:+8801724618480" className="hover:text-[#008080] transition-colors">+88017-24618480</a>
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 rounded-xl bg-indigo-100 flex items-center justify-center text-indigo-600 shrink-0 border border-indigo-200">
+                <div className="w-12 h-12 rounded-xl bg-[#FF6600]/10 flex items-center justify-center text-[#FF6600] shrink-0 border border-[#FF6600]/20">
                   <MapPin className="w-6 h-6" />
                 </div>
                 <div>
                   <h4 className="text-slate-900 font-bold text-lg mb-1">Australia Office</h4>
                   <p className="text-slate-600">Fred Pham Crescent, Doolandella, Queensland 4077, Australia</p>
                   <p className="text-slate-600 text-sm mt-1">
-                    Phone: <a href="tel:+61410028061" className="hover:text-indigo-600 transition-colors">+61410028061</a>
+                    Phone: <a href="tel:+61410028061" className="hover:text-[#008080] transition-colors">+61410028061</a>
                   </p>
                 </div>
               </div>
@@ -100,7 +102,7 @@ export function Contact() {
                       type="text" 
                       name="firstName"
                       required
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all placeholder-slate-400"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-[#008080] focus:ring-2 focus:ring-[#008080]/20 transition-all placeholder-slate-400"
                       placeholder="John"
                     />
                   </div>
@@ -110,7 +112,7 @@ export function Contact() {
                       type="text" 
                       name="lastName"
                       required
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all placeholder-slate-400"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-[#008080] focus:ring-2 focus:ring-[#008080]/20 transition-all placeholder-slate-400"
                       placeholder="Doe"
                     />
                   </div>
@@ -122,7 +124,7 @@ export function Contact() {
                     type="email" 
                     name="email"
                     required
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all placeholder-slate-400"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-[#008080] focus:ring-2 focus:ring-[#008080]/20 transition-all placeholder-slate-400"
                     placeholder="john@company.com"
                   />
                 </div>
@@ -133,7 +135,7 @@ export function Contact() {
                     rows={4}
                     name="projectDetails"
                     required
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all resize-none placeholder-slate-400"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-[#008080] focus:ring-2 focus:ring-[#008080]/20 transition-all resize-none placeholder-slate-400"
                     placeholder="Tell us about your project..."
                   ></textarea>
                 </div>

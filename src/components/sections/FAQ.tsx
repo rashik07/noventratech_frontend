@@ -6,6 +6,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { SectionHeading, Highlight } from "@/components/ui/SectionHeading";
 
 export function FAQ() {
   const faqs = [
@@ -26,22 +27,27 @@ export function FAQ() {
       answer: "Yes, once the project is completed and all invoices are settled, the intellectual property and full source code are transferred to you.",
     },
     {
+      question: "Can I buy one of your products without custom development?",
+      answer: "Yes. Solaris ERP, NovenPOS, EIMS, NovenHRM and NovenCommerce are ready-made products. We set them up, migrate your data and train your team, so you can go live without a custom build. If you need extra features later, we can add them.",
+    },
+    {
+      question: "Which product is right for my business?",
+      answer: "If you need sales, inventory, purchasing, HR and finance in one place, Solaris ERP is the best fit. If you only need a single area such as a POS, an online store or HR, our focused products may suit you better. Book a free consultation and we'll recommend the right option.",
+    },
+    {
       question: "What technologies do you specialize in?",
       answer: "We specialize in modern web and mobile stacks, including React, Next.js, Node.js, Python, AWS, and React Native. However, we are technology agnostic and always choose the best tool for your specific requirements.",
     },
   ];
 
   return (
-    <section className="py-24 relative bg-white">
+    <section id="faq" className="py-24 relative bg-white">
       <div className="container mx-auto px-4 md:px-8 max-w-4xl">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-5xl font-bold mb-6 text-slate-900">
-            Frequently Asked <span className="text-[#008080]">Questions</span>
-          </h2>
-          <p className="text-slate-600 text-lg">
-            Got questions? We've got answers. If you don't see your question here, feel free to reach out.
-          </p>
-        </div>
+        <SectionHeading
+          eyebrow="FAQ"
+          title={<>Frequently asked <Highlight>questions</Highlight></>}
+          description="Got questions? We've got answers. If you don't see yours here, just reach out."
+        />
 
         <div className="bg-white border border-slate-200 rounded-2xl p-6 md:p-10 shadow-sm">
           <Accordion className="w-full">

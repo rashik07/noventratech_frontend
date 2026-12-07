@@ -18,48 +18,11 @@ import {
   // ExternalLink,
 } from "lucide-react";
 import Link from "next/link";
+import { StructureFlowCollection } from "../StructureFlowCollection";
 
 export function Hero() {
   const [activeTab, setActiveTab] = useState<"arch" | "code" | "metrics">("arch");
 
-  const stats = [
-    {
-      label: "Projects Delivered",
-      value: "250+",
-      sub: "Across 15+ countries",
-      icon: FolderKanban,
-      color: "text-[#008080]",
-      bg: "bg-[#008080]/10",
-      border: "border-[#008080]/20",
-    },
-    {
-      label: "Client Satisfaction",
-      value: "99.4%",
-      sub: "5-Star average rating",
-      icon: Star,
-      color: "text-[#FF6600]",
-      bg: "bg-[#FF6600]/10",
-      border: "border-[#FF6600]/20",
-    },
-    {
-      label: "Happy Clients",
-      value: "120+",
-      sub: "Startups to Enterprises",
-      icon: Users,
-      color: "text-blue-600",
-      bg: "bg-blue-500/10",
-      border: "border-blue-500/20",
-    },
-    {
-      label: "Senior Engineers",
-      value: "45+",
-      sub: "Full-stack & AI experts",
-      icon: Code2,
-      color: "text-purple-600",
-      bg: "bg-purple-500/10",
-      border: "border-purple-500/20",
-    },
-  ];
   
 
   const benefits = [
@@ -69,8 +32,16 @@ export function Hero() {
   ];
 
   return (
-    <section className="relative min-h-[92vh] flex flex-col justify-center pt-28 pb-16 overflow-hidden bg-gradient-to-b from-slate-50 via-white to-slate-50/80">
-      {/* Dynamic Background Mesh Grids & Glowing Orbs */}
+    <section className="relative min-h-[92vh] flex flex-col justify-center pt-28 pb-20 overflow-hidden bg-gradient-to-b from-slate-50 via-white to-slate-50/80">
+      {/* Dynamic ThreeUI Orbital Sphere Background */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none overflow-hidden opacity-30 lg:opacity-70 [mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_90%)]"
+      >
+        <StructureFlowCollection variant="orbital-sphere" particleOpacity={0.7} orbitOpacity={0.35} haloOpacity={0.25} />
+      </div>
+
+      {/* Subtle dot grid */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {/* Subtle Tech Grid */}
         <div
@@ -80,14 +51,6 @@ export function Hero() {
             backgroundSize: "32px 32px",
           }}
         />
-
-        {/* Ambient Gradient Glows */}
-        <div className="absolute -top-24 left-1/4 w-[500px] h-[500px] bg-[#008080]/15 rounded-full blur-[120px] mix-blend-multiply pointer-events-none animate-pulse" />
-        <div
-          className="absolute top-1/3 -right-20 w-[450px] h-[450px] bg-[#FF6600]/12 rounded-full blur-[130px] mix-blend-multiply pointer-events-none"
-          style={{ animation: "pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite" }}
-        />
-        <div className="absolute bottom-10 left-1/3 w-[400px] h-[400px] bg-teal-300/10 rounded-full blur-[100px] pointer-events-none" />
       </div>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 my-auto">
@@ -160,14 +123,14 @@ export function Hero() {
               className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto"
             >
               <Link
-                href="#contact"
+                href="/#contact"
                 className="group relative inline-flex items-center justify-center px-8 py-4 rounded-xl bg-gradient-to-r from-[#FF6600] to-[#e65c00] hover:from-[#e65c00] hover:to-[#cc5200] text-white font-semibold text-base transition-all duration-300 shadow-[0_8px_25px_-5px_rgba(255,102,0,0.45)] hover:shadow-[0_12px_30px_-5px_rgba(255,102,0,0.6)] hover:-translate-y-0.5 active:translate-y-0"
               >
                 <span>Book Free Consultation</span>
                 <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1.5 transition-transform duration-200" />
               </Link>
               <Link
-                href="#case-study"
+                href="/#case-study"
                 className="inline-flex items-center justify-center px-7 py-4 rounded-xl bg-white/90 hover:bg-slate-50 border border-slate-200/90 text-slate-800 font-semibold text-base transition-all duration-200 shadow-sm hover:border-slate-300 hover:shadow-md hover:-translate-y-0.5"
               >
                 <Layers className="mr-2 w-4 h-4 text-[#008080]" />
@@ -317,7 +280,7 @@ export function Hero() {
 
                       <div className="flex items-center justify-between p-3 rounded-xl bg-slate-900/80 border border-slate-800/80">
                         <div className="flex items-center space-x-3">
-                          <div className="w-9 h-9 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400">
+                          <div className="w-9 h-9 rounded-lg bg-amber-500/20 flex items-center justify-center text-amber-400">
                             <Activity className="w-5 h-5" />
                           </div>
                           <div>
@@ -329,7 +292,7 @@ export function Hero() {
                             </div>
                           </div>
                         </div>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
                           Synced
                         </span>
                       </div>
@@ -344,7 +307,7 @@ export function Hero() {
                       transition={{ duration: 0.3 }}
                       className="font-mono text-xs leading-relaxed text-slate-300 space-y-1.5"
                     >
-                      <p className="text-slate-500">// Initialize Noventra High-Scale Core</p>
+                      <p className="text-slate-500">{"// Initialize Noventra High-Scale Core"}</p>
                       <p>
                         <span className="text-purple-400">import</span> &#123;{" "}
                         <span className="text-teal-400">NoventraStack</span> &#125;{" "}
@@ -406,7 +369,7 @@ export function Hero() {
                       </div>
                       <div className="p-3 bg-slate-900 rounded-xl border border-slate-800">
                         <div className="text-[11px] text-slate-400">Deploy Frequency</div>
-                        <div className="text-xl font-bold text-blue-400 mt-1">Daily</div>
+                        <div className="text-xl font-bold text-amber-400 mt-1">Daily</div>
                         <div className="text-[10px] text-slate-500 mt-0.5">Zero-downtime releases</div>
                       </div>
                     </motion.div>
@@ -454,38 +417,72 @@ export function Hero() {
             </motion.div>
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
 
-        {/* Bottom Key Stats Strip */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.45 }}
-          className="mt-16 pt-10 border-t border-slate-200/80"
-        >
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-            {stats.map((stat, index) => (
-              <div
-                key={index}
-                className="group relative p-5 rounded-2xl bg-white/80 hover:bg-white border border-slate-200/80 hover:border-slate-300 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <div
-                    className={`w-10 h-10 rounded-xl ${stat.bg} ${stat.color} flex items-center justify-center transition-transform group-hover:scale-110 duration-300`}
-                  >
-                    <stat.icon className="w-5 h-5" />
-                  </div>
-                  <span className={`text-2xl sm:text-3xl font-black text-slate-900 tracking-tight`}>
-                    {stat.value}
-                  </span>
-                </div>
-                <div>
-                  <div className="text-sm font-bold text-slate-800">{stat.label}</div>
-                  <div className="text-xs text-slate-500 mt-0.5">{stat.sub}</div>
-                </div>
+/** Key numbers, shown as a strip directly under the hero. */
+export function HeroStats() {
+  const stats = [
+    {
+      label: "Projects Delivered",
+      value: "250+",
+      sub: "Across 15+ countries",
+      icon: FolderKanban,
+      color: "text-[#008080]",
+      bg: "bg-[#008080]/10",
+    },
+    {
+      label: "Client Satisfaction",
+      value: "99.4%",
+      sub: "5-Star average rating",
+      icon: Star,
+      color: "text-[#FF6600]",
+      bg: "bg-[#FF6600]/10",
+    },
+    {
+      label: "Happy Clients",
+      value: "120+",
+      sub: "Startups to Enterprises",
+      icon: Users,
+      color: "text-[#008080]",
+      bg: "bg-[#008080]/10",
+    },
+    {
+      label: "Senior Engineers",
+      value: "45+",
+      sub: "Full-stack & AI experts",
+      icon: Code2,
+      color: "text-[#FF6600]",
+      bg: "bg-[#FF6600]/10",
+    },
+  ];
+
+  return (
+    <section aria-label="NoventraTech in numbers" className="relative z-10 bg-white border-y border-slate-200/80">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-slate-200/80">
+          {stats.map((stat, index) => (
+            <motion.div
+              key={stat.label}
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.45, delay: index * 0.08 }}
+              className="flex items-center gap-4 bg-white px-4 sm:px-6 py-7"
+            >
+              <div className={`hidden sm:flex w-12 h-12 shrink-0 rounded-xl ${stat.bg} ${stat.color} items-center justify-center`}>
+                <stat.icon className="w-6 h-6" />
               </div>
-            ))}
-          </div>
-        </motion.div>
+              <div>
+                <div className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-none">{stat.value}</div>
+                <div className="text-sm font-bold text-slate-800 mt-1.5">{stat.label}</div>
+                <div className="text-xs text-slate-500 mt-0.5">{stat.sub}</div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
       </div>
     </section>
   );

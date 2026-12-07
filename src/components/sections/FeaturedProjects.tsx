@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { SectionHeading, Highlight } from "@/components/ui/SectionHeading";
 import {
   ArrowRight,
   TrendingUp,
   Clock,
-  Sparkles,
   CheckCircle2,
   Lock,
   ArrowUpRight,
@@ -137,37 +137,13 @@ export function FeaturedProjects() {
       <div className="container mx-auto px-4 md:px-8 relative z-10">
         {/* Header Row */}
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6 mb-12">
-          <div className="max-w-2xl">
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#008080]/10 text-[#008080] border border-[#008080]/20 tracking-wide uppercase mb-4"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Proven Business Impact</span>
-            </motion.div>
-
-            <motion.h2
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="text-3xl md:text-5xl font-bold mb-4 text-slate-900 tracking-tight"
-            >
-              Featured <span className="text-[#008080]">Case Studies</span>
-            </motion.h2>
-
-            <motion.p
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="text-slate-600 text-base md:text-lg leading-relaxed"
-            >
-              Explore how we engineer mission-critical enterprise software, smart retail platforms, and scalable digital solutions that deliver measurable ROI.
-            </motion.p>
-          </div>
+          <SectionHeading
+            align="left"
+            eyebrow="Case studies"
+            title={<>Real projects, <Highlight>measurable results</Highlight></>}
+            description="See how we engineer mission-critical enterprise software, smart retail platforms and scalable digital solutions."
+            className="mb-0"
+          />
 
           <motion.div
             initial={{ opacity: 0, x: 20 }}
@@ -176,7 +152,7 @@ export function FeaturedProjects() {
             className="flex items-center gap-4"
           >
             <Link
-              href="#contact"
+              href="/#contact"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm border border-slate-200 shadow-sm transition-all hover:border-[#008080]/30"
             >
               Have a Project in Mind?
@@ -393,7 +369,7 @@ export function FeaturedProjects() {
             </div>
 
             <Link
-              href="#contact"
+              href="/#contact"
               className="shrink-0 inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#008080] hover:bg-[#006666] text-white font-bold text-sm shadow-lg shadow-[#008080]/30 transition-all hover:scale-105"
             >
               <span>Schedule Free Strategy Call</span>

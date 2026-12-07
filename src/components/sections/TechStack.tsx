@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { SectionHeading, Highlight } from "@/components/ui/SectionHeading";
 import {
-  Sparkles,
   Cpu,
   Layers,
   ShieldCheck,
@@ -213,7 +213,7 @@ const technologies: TechItem[] = [
     tag: "SSR & Edge Framework",
     description: "Server-side rendering, App Router & lightning-fast edge performance with automated SEO.",
     badge: "Core Framework",
-    accent: "group-hover:border-slate-800 group-hover:shadow-slate-500/10",
+    accent: "group-hover:border-[#008080]/50 group-hover:shadow-[#008080]/10",
     icon: NextjsIcon,
   },
   {
@@ -223,7 +223,7 @@ const technologies: TechItem[] = [
     tag: "Reactive UI Library",
     description: "Component-driven architectures, reactive state management and fluid user interfaces.",
     badge: "Interactive UI",
-    accent: "group-hover:border-cyan-400 group-hover:shadow-cyan-500/10",
+    accent: "group-hover:border-[#008080]/50 group-hover:shadow-[#008080]/10",
     icon: ReactIcon,
   },
   {
@@ -233,7 +233,7 @@ const technologies: TechItem[] = [
     tag: "Type Safety & Scale",
     description: "Strict compile-time type validation ensuring reliable, self-documenting enterprise code.",
     badge: "100% Typed",
-    accent: "group-hover:border-blue-500 group-hover:shadow-blue-500/10",
+    accent: "group-hover:border-[#008080]/50 group-hover:shadow-[#008080]/10",
     icon: TypeScriptIcon,
   },
   {
@@ -243,7 +243,7 @@ const technologies: TechItem[] = [
     tag: "Design System",
     description: "Utility-first design architecture enabling rapid, consistent, pixel-perfect responsive styling.",
     badge: "Modern Styling",
-    accent: "group-hover:border-sky-400 group-hover:shadow-sky-500/10",
+    accent: "group-hover:border-[#008080]/50 group-hover:shadow-[#008080]/10",
     icon: TailwindIcon,
   },
   {
@@ -253,7 +253,7 @@ const technologies: TechItem[] = [
     tag: "Mobile Cross-Platform",
     description: "Native iOS and Android mobile app builds sharing high-efficiency core business logic.",
     badge: "iOS & Android",
-    accent: "group-hover:border-cyan-400 group-hover:shadow-cyan-500/10",
+    accent: "group-hover:border-[#008080]/50 group-hover:shadow-[#008080]/10",
     icon: ReactNativeIcon,
   },
 
@@ -265,7 +265,7 @@ const technologies: TechItem[] = [
     tag: "Event-Driven Runtime",
     description: "High-throughput asynchronous I/O powering scalable microservices and real-time APIs.",
     badge: "High Throughput",
-    accent: "group-hover:border-green-500 group-hover:shadow-green-500/10",
+    accent: "group-hover:border-[#008080]/50 group-hover:shadow-[#008080]/10",
     icon: NodeIcon,
   },
   {
@@ -275,7 +275,7 @@ const technologies: TechItem[] = [
     tag: "Enterprise Architecture",
     description: "Structured modular backend framework providing dependency injection and robust security.",
     badge: "Enterprise Ready",
-    accent: "group-hover:border-red-500 group-hover:shadow-red-500/10",
+    accent: "group-hover:border-[#008080]/50 group-hover:shadow-[#008080]/10",
     icon: NestIcon,
   },
   {
@@ -285,7 +285,7 @@ const technologies: TechItem[] = [
     tag: "Async APIs & Data",
     description: "High-performance Python APIs, data parsing pipelines and backend machine learning services.",
     badge: "Data & APIs",
-    accent: "group-hover:border-teal-500 group-hover:shadow-teal-500/10",
+    accent: "group-hover:border-[#008080]/50 group-hover:shadow-[#008080]/10",
     icon: PythonIcon,
   },
   {
@@ -295,7 +295,7 @@ const technologies: TechItem[] = [
     tag: "Lightweight REST",
     description: "Minimalist, battle-tested HTTP layer engineered for fast, lightweight microservices.",
     badge: "Lightweight",
-    accent: "group-hover:border-slate-700 group-hover:shadow-slate-500/10",
+    accent: "group-hover:border-[#008080]/50 group-hover:shadow-[#008080]/10",
     icon: ExpressIcon,
   },
   {
@@ -305,7 +305,7 @@ const technologies: TechItem[] = [
     tag: "Data Query Layer",
     description: "Precise, client-driven typed queries eliminating overfetching across multi-client apps.",
     badge: "Zero Overfetch",
-    accent: "group-hover:border-pink-500 group-hover:shadow-pink-500/10",
+    accent: "group-hover:border-[#008080]/50 group-hover:shadow-[#008080]/10",
     icon: GraphQLIcon,
   },
 
@@ -317,7 +317,7 @@ const technologies: TechItem[] = [
     tag: "Containerization",
     description: "Reproducible container environments guaranteeing seamless parity from local dev to production.",
     badge: "Container Standard",
-    accent: "group-hover:border-blue-400 group-hover:shadow-blue-500/10",
+    accent: "group-hover:border-[#008080]/50 group-hover:shadow-[#008080]/10",
     icon: DockerIcon,
   },
   {
@@ -327,7 +327,7 @@ const technologies: TechItem[] = [
     tag: "Cluster Orchestration",
     description: "Automated scaling, self-healing deployments and multi-zone resilience for cloud workloads.",
     badge: "Auto Healing",
-    accent: "group-hover:border-indigo-500 group-hover:shadow-indigo-500/10",
+    accent: "group-hover:border-[#008080]/50 group-hover:shadow-[#008080]/10",
     icon: KubernetesIcon,
   },
   {
@@ -337,7 +337,7 @@ const technologies: TechItem[] = [
     tag: "Cloud Infrastructure",
     description: "Enterprise compute, serverless Lambdas, secure S3 object storage and global CDN distribution.",
     badge: "Enterprise Cloud",
-    accent: "group-hover:border-orange-500 group-hover:shadow-orange-500/10",
+    accent: "group-hover:border-[#008080]/50 group-hover:shadow-[#008080]/10",
     icon: AWSIcon,
   },
   {
@@ -347,7 +347,7 @@ const technologies: TechItem[] = [
     tag: "DevOps Pipelines",
     description: "Continuous integration, automated security checks, code quality gates and zero-downtime deploy.",
     badge: "Zero Downtime",
-    accent: "group-hover:border-teal-500 group-hover:shadow-teal-500/10",
+    accent: "group-hover:border-[#008080]/50 group-hover:shadow-[#008080]/10",
     icon: FastAPIIcon,
   },
 
@@ -359,7 +359,7 @@ const technologies: TechItem[] = [
     tag: "Relational & Vector",
     description: "ACID-compliant relational database management with pgvector support for AI search applications.",
     badge: "ACID Compliant",
-    accent: "group-hover:border-sky-600 group-hover:shadow-sky-500/10",
+    accent: "group-hover:border-[#008080]/50 group-hover:shadow-[#008080]/10",
     icon: PostgresIcon,
   },
   {
@@ -369,7 +369,7 @@ const technologies: TechItem[] = [
     tag: "Document NoSQL",
     description: "High-flexibility JSON-like document model ideal for rapid iteration and high-volume workloads.",
     badge: "Flexible Schema",
-    accent: "group-hover:border-emerald-500 group-hover:shadow-emerald-500/10",
+    accent: "group-hover:border-[#008080]/50 group-hover:shadow-[#008080]/10",
     icon: MongoIcon,
   },
   {
@@ -379,7 +379,7 @@ const technologies: TechItem[] = [
     tag: "In-Memory Caching",
     description: "Ultra-low-latency in-memory key-value storage, session persistence and pub/sub message brokers.",
     badge: "< 1ms Latency",
-    accent: "group-hover:border-red-500 group-hover:shadow-red-500/10",
+    accent: "group-hover:border-[#008080]/50 group-hover:shadow-[#008080]/10",
     icon: RedisIcon,
   },
 
@@ -391,7 +391,7 @@ const technologies: TechItem[] = [
     tag: "Generative Intelligence",
     description: "Custom autonomous agents, fine-tuned domain models and context-aware natural language tools.",
     badge: "Autonomous Agents",
-    accent: "group-hover:border-emerald-400 group-hover:shadow-emerald-500/10",
+    accent: "group-hover:border-[#008080]/50 group-hover:shadow-[#008080]/10",
     icon: OpenAIIcon,
   },
   {
@@ -430,38 +430,11 @@ export function TechStack() {
       <div className="absolute bottom-10 right-1/4 w-[450px] h-[280px] bg-[#FF6600]/10 blur-[140px] rounded-full pointer-events-none" />
 
       <div className="container mx-auto px-4 md:px-8 relative z-10">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-14">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#008080]/10 text-[#008080] border border-[#008080]/20 tracking-wide uppercase mb-4"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Modern & Scalable Architecture</span>
-          </motion.div>
-
-          <motion.h2
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="text-3xl md:text-5xl font-bold mb-5 text-slate-900 tracking-tight"
-          >
-            Our <span className="text-[#008080]">Technology Stack</span>
-          </motion.h2>
-
-          <motion.p
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-slate-600 text-base md:text-lg leading-relaxed"
-          >
-            We leverage industry-standard frameworks, robust cloud architectures, and modern AI toolchains to build high-performance, battle-tested digital solutions.
-          </motion.p>
-        </div>
+        <SectionHeading
+          eyebrow="Technology stack"
+          title={<>Modern tools for <Highlight>reliable, scalable software</Highlight></>}
+          description="We use industry-standard frameworks, robust cloud architecture and modern AI toolchains to build high-performance, battle-tested products."
+        />
 
         {/* Filter Tabs */}
         <div className="flex flex-wrap items-center justify-center gap-2 p-1.5 bg-white/90 backdrop-blur-sm rounded-2xl border border-slate-200 shadow-sm max-w-4xl mx-auto mb-12">
@@ -586,7 +559,7 @@ export function TechStack() {
           </div>
 
           <div className="bg-white/80 backdrop-blur-sm rounded-xl p-4 border border-slate-200 shadow-sm flex items-start gap-3">
-            <div className="w-9 h-9 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-600 shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-[#008080]/10 flex items-center justify-center text-[#008080] shrink-0">
               <Activity className="w-4 h-4" />
             </div>
             <div>

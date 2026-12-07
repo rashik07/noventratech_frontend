@@ -1,0 +1,38 @@
+export type BufferGeometry = any;
+export type Material = any;
+export type MeshBasicMaterial = any;
+export type Object3D = any;
+export type Scene = any;
+export type PerspectiveCamera = any;
+export type WebGLRenderer = any;
+export type Group = any;
+export type Color = any;
+export type BufferAttribute = any;
+export type Float32BufferAttribute = any;
+export type PointsMaterial = any;
+export type LineBasicMaterial = any;
+export type SphereGeometry = any;
+export type Points = any;
+export type Line = any;
+export type Mesh = any;
+
+export const Scene: any;
+export const PerspectiveCamera: any;
+export const WebGLRenderer: any;
+export const Group: any;
+export const Color: any;
+export const BufferGeometry: any;
+export const BufferAttribute: any;
+export const Float32BufferAttribute: any;
+export const PointsMaterial: any;
+export const LineBasicMaterial: any;
+export const SphereGeometry: any;
+export const MeshBasicMaterial: any;
+export const Points: any;
+export const Line: any;
+export const Mesh: any;
+export const AdditiveBlending: any;
+export const NormalBlending: any;
+
+const _default: any;
+export default _default;
