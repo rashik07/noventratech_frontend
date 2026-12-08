@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
+import { useHomeMotion } from "@/components/motion";
 
 /**
  * Shared section heading: small orange eyebrow label, bold title, optional description.
@@ -22,12 +23,13 @@ export function SectionHeading({
   align?: "center" | "left";
   className?: string;
 }) {
+  const reference = useHomeMotion();
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={reference ? { opacity: 0, y: 24, filter: "blur(10px)" } : { opacity: 0, y: 20 }}
+      whileInView={reference ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
+      transition={reference ? { duration: 0.8, ease: [0.22, 1, 0.36, 1] } : { duration: 0.5, ease: "easeOut" }}
       className={`max-w-3xl mb-14 ${align === "center" ? "mx-auto text-center" : ""} ${className}`}
     >
       <span

@@ -1,8 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { Star, Quote } from "lucide-react";
 import { SectionHeading, Highlight } from "@/components/ui/SectionHeading";
+import { Marquee, StackSection } from "@/components/motion";
 
 type Testimonial = {
   /** Client's name, or initials if they prefer to stay anonymous. */
@@ -31,7 +31,8 @@ export function Testimonials() {
   if (testimonials.length === 0) return null;
 
   return (
-    <section id="testimonials" className="py-24 bg-slate-50 border-y border-slate-200">
+    <StackSection className="bg-slate-50">
+    <section id="testimonials" className="pt-28 pb-24">
       <div className="container mx-auto px-4 md:px-8">
         <SectionHeading
           eyebrow="Testimonials"
@@ -39,15 +40,11 @@ export function Testimonials() {
           description="Here's what our partners say about working with NoventraTech."
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <Marquee duration={60}>
           {testimonials.map((t, index) => (
-            <motion.figure
+            <figure
               key={t.name + index}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="relative flex flex-col bg-white border border-slate-200 p-8 rounded-2xl shadow-sm hover:shadow-lg transition-shadow"
+              className="relative w-[360px] shrink-0 flex flex-col bg-white border border-slate-200 p-8 rounded-2xl shadow-sm hover:shadow-lg transition-shadow"
             >
               <Quote className="absolute top-6 right-6 w-10 h-10 text-[#008080]/10" />
               <div className="flex gap-1 mb-5" aria-label="5 out of 5 stars">
@@ -65,10 +62,11 @@ export function Testimonials() {
                   <div className="text-sm text-slate-500">{t.role}</div>
                 </div>
               </figcaption>
-            </motion.figure>
+            </figure>
           ))}
-        </div>
+        </Marquee>
       </div>
     </section>
+    </StackSection>
   );
 }

@@ -169,3 +169,122 @@ body {
   border: none !important;
   box-shadow: none !important;
 }
+/* -------------------------------------------------------------------------- */
+/*  Home page — reference-style motion system                                 */
+/* -------------------------------------------------------------------------- */
+
+/* Display font for headings, scoped to the home page wrapper */
+.home-display :is(h1, h2, h3) {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Infinite marquee rows */
+@keyframes marquee-x {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  animation: marquee-x var(--marquee-duration, 40s) linear infinite;
+}
+.marquee-track[data-reverse="true"] {
+  animation-direction: reverse;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Travelling glow border (active tabs) */
+@property --rim-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes rim-spin {
+  to { --rim-angle: 360deg; }
+}
+.travel-rim {
+  position: relative;
+  isolation: isolate;
+}
+.travel-rim::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(from var(--rim-angle), transparent 0deg, #ff6600 70deg, #008080 140deg, transparent 200deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: rim-spin 3s linear infinite;
+}
+
+/* Orbiting rings */
+@keyframes orbit-spin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.orbit-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%);
+  animation: orbit-spin var(--orbit-duration, 30s) linear infinite;
+}
+
+/* Pulse travelling around a circle */
+@keyframes ring-travel {
+  to { transform: rotate(360deg); }
+}
+.ring-travel {
+  animation: ring-travel var(--ring-duration, 12s) linear infinite;
+}
+
+/* Pulse travelling down a vertical line */
+@keyframes line-travel {
+  0% { top: 0%; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+.line-travel {
+  animation: line-travel 4s ease-in-out infinite;
+}
+
+/* SVG line drawing */
+@keyframes draw-line {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+.draw-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw-line 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Faint light grid texture faded at the edges */
+.grid-texture {
+  background-image:
+    linear-gradient(to right, rgba(0, 128, 128, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 128, 128, 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .travel-rim::before,
+  .orbit-ring,
+  .ring-travel,
+  .line-travel {
+    animation: none !important;
+  }
+  .draw-line {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SectionHeading, Highlight } from "@/components/ui/SectionHeading";
+import { TiltCard } from "@/components/motion";
 import {
   ArrowRight,
   TrendingUp,
@@ -129,7 +130,7 @@ export function FeaturedProjects() {
       : caseStudies.filter((item) => item.category === activeFilter);
 
   return (
-    <section id="case-study" className="py-24 bg-slate-50 border-y border-slate-200/80 relative overflow-hidden">
+    <section id="case-study" className="pt-28 pb-24 relative overflow-hidden">
       {/* Ambient background glows */}
       <div className="absolute top-1/4 right-0 w-[450px] h-[350px] bg-[#008080]/10 blur-[130px] rounded-full pointer-events-none" />
       <div className="absolute bottom-10 left-10 w-[400px] h-[300px] bg-[#FF6600]/10 blur-[140px] rounded-full pointer-events-none" />
@@ -162,7 +163,7 @@ export function FeaturedProjects() {
         </div>
 
         {/* Filter Navigation Tabs */}
-        <div className="flex flex-wrap items-center gap-2 p-1.5 bg-white rounded-2xl border border-slate-200 shadow-sm max-w-xl mb-12">
+        <div className="flex flex-wrap items-center gap-2 p-1.5 bg-white rounded-2xl border border-slate-200 shadow-sm w-fit max-w-full mb-12">
           {filterCategories.map((tab) => {
             const count =
               tab.id === "all"
@@ -176,7 +177,7 @@ export function FeaturedProjects() {
                 onClick={() => setActiveFilter(tab.id)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer ${
                   isActive
-                    ? "bg-[#008080] text-white shadow-md shadow-[#008080]/20"
+                    ? "travel-rim bg-[#008080] text-white shadow-md shadow-[#008080]/20"
                     : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/70"
                 }`}
               >
@@ -204,8 +205,9 @@ export function FeaturedProjects() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.4, delay: index * 0.08 }}
-                className="group bg-white rounded-3xl overflow-hidden border border-slate-200/90 shadow-sm hover:shadow-2xl hover:border-[#008080]/30 transition-all duration-500 flex flex-col justify-between hover:-translate-y-2"
+                className="h-full"
               >
+                <TiltCard className="group h-full bg-white rounded-3xl overflow-hidden border border-slate-200/90 shadow-sm hover:shadow-2xl hover:shadow-slate-300/50 hover:border-[#008080]/30 transition-[box-shadow,border-color] duration-500 flex flex-col justify-between">
                 {/* Top Section */}
                 <div>
                   {/* Browser Mockup Top Bar */}
@@ -339,6 +341,7 @@ export function FeaturedProjects() {
                     <ArrowRight className="w-4 h-4 transform group-hover/btn:translate-x-1.5 transition-transform" />
                   </Link>
                 </div>
+                </TiltCard>
               </motion.div>
             ))}
           </AnimatePresence>
@@ -350,9 +353,9 @@ export function FeaturedProjects() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.2 }}
-          className="mt-16 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-3xl p-8 md:p-10 text-white relative overflow-hidden border border-slate-800 shadow-xl"
+          className="mt-16 bg-gradient-to-r from-[#e8f5f4] via-white to-[#fff4ec] rounded-3xl p-8 md:p-10 text-slate-900 relative overflow-hidden border border-slate-200 shadow-xl shadow-slate-200/60"
         >
-          <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-[#008080]/10 blur-[100px] pointer-events-none" />
+          <div className="absolute inset-0 grid-texture pointer-events-none" />
 
           <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
             <div>
@@ -360,10 +363,10 @@ export function FeaturedProjects() {
                 <CheckCircle2 className="w-4 h-4" />
                 Tailored Architecture & End-to-End Delivery
               </span>
-              <h3 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
+              <h3 className="text-2xl md:text-3xl font-bold tracking-tight text-slate-900">
                 Want Similar High-Impact Results for Your Company?
               </h3>
-              <p className="text-slate-400 text-sm md:text-base mt-1.5 max-w-2xl">
+              <p className="text-slate-600 text-sm md:text-base mt-1.5 max-w-2xl">
                 Whether you need a full enterprise ERP, a smart omnichannel retail POS, or an AI-automated platform, we engineer solutions built to scale.
               </p>
             </div>

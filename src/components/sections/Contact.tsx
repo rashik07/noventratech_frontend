@@ -26,8 +26,24 @@ export function Contact() {
     }
   }
   return (
-    <section id="contact" className="py-24 relative overflow-hidden bg-slate-50">
-      <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop')] bg-cover bg-center opacity-5 mix-blend-multiply pointer-events-none"></div>
+    <section id="contact" className="pt-28 pb-32 relative overflow-hidden">
+      {/* Soft glows + orbiting rings (light) */}
+      <div aria-hidden className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_50%_60%_at_80%_70%,rgba(255,102,0,0.10),transparent_70%),radial-gradient(ellipse_45%_50%_at_10%_20%,rgba(0,128,128,0.10),transparent_70%)]" />
+      <div aria-hidden className="absolute right-[-10%] top-1/2 w-0 h-0 pointer-events-none hidden md:block">
+        {[
+          { size: 520, duration: "40s", dot: "#008080" },
+          { size: 760, duration: "60s", dot: "#FF6600" },
+          { size: 1000, duration: "85s", dot: "#008080" },
+        ].map((r) => (
+          <div
+            key={r.size}
+            className="orbit-ring border border-dashed border-slate-300/70"
+            style={{ width: r.size, height: r.size, ["--orbit-duration" as string]: r.duration }}
+          >
+            <span className="absolute left-1/2 -top-1.5 w-3 h-3 -translate-x-1/2 rounded-full" style={{ background: r.dot, boxShadow: `0 0 14px 4px ${r.dot}55` }} />
+          </div>
+        ))}
+      </div>
       
       <div className="container mx-auto px-4 md:px-8 relative z-10">
         <div className="flex flex-col lg:flex-row gap-16">

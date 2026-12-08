@@ -71,7 +71,7 @@ const services: Service[] = [
 
 export function Services() {
   return (
-    <section id="services" className="py-24 relative bg-white">
+    <section id="services" className="pt-28 pb-24 relative">
       <div className="container mx-auto px-4 md:px-8 relative z-10">
         <SectionHeading
           eyebrow="Our services"
@@ -83,10 +83,10 @@ export function Services() {
           {services.map((service, index) => (
             <motion.div
               key={service.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.45, delay: (index % 4) * 0.07 }}
+              initial={{ opacity: 0, y: 28, filter: "blur(8px)" }}
+              whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.7, delay: (index % 4) * 0.09, ease: [0.22, 1, 0.36, 1] }}
             >
               <Link
                 href={service.href}

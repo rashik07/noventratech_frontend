@@ -7,6 +7,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { SectionHeading, Highlight } from "@/components/ui/SectionHeading";
+import { BlurIn } from "@/components/motion";
 
 export function FAQ() {
   const faqs = [
@@ -41,7 +42,7 @@ export function FAQ() {
   ];
 
   return (
-    <section id="faq" className="py-24 relative bg-white">
+    <section id="faq" className="pt-28 pb-24 relative">
       <div className="container mx-auto px-4 md:px-8 max-w-4xl">
         <SectionHeading
           eyebrow="FAQ"
@@ -49,12 +50,13 @@ export function FAQ() {
           description="Got questions? We've got answers. If you don't see yours here, just reach out."
         />
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 md:p-10 shadow-sm">
+        <BlurIn className="bg-white border border-slate-200 rounded-3xl p-6 md:p-10 shadow-xl shadow-slate-200/50">
           <Accordion className="w-full">
             {faqs.map((faq, index) => (
               <AccordionItem key={index} value={`item-${index}`} className="border-b border-slate-100 last:border-0">
-                <AccordionTrigger className="text-left text-lg font-bold text-slate-900 hover:text-[#008080] hover:no-underline py-6 transition-colors">
+                <AccordionTrigger className="items-center gap-4 text-left text-lg font-bold text-slate-900 hover:text-[#008080] hover:no-underline py-6 transition-colors **:data-[slot=accordion-trigger-icon]:hidden">
                   {faq.question}
+                  <span aria-hidden className="ml-auto shrink-0 w-9 h-9 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xl leading-none transition-all duration-300 group-aria-expanded/accordion-trigger:rotate-45 group-aria-expanded/accordion-trigger:bg-[#FF6600] group-aria-expanded/accordion-trigger:text-white">+</span>
                 </AccordionTrigger>
                 <AccordionContent className="text-slate-600 text-base leading-relaxed pb-6">
                   {faq.answer}
@@ -62,7 +64,7 @@ export function FAQ() {
               </AccordionItem>
             ))}
           </Accordion>
-        </div>
+        </BlurIn>
       </div>
     </section>
   );

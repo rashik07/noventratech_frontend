@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { SectionHeading, Highlight } from "@/components/ui/SectionHeading";
+import { FocusWords } from "@/components/motion";
 
 const keyPillars = [
   {
@@ -118,7 +119,8 @@ const advantages = [
 
 export function WhyWorkWithUs() {
   return (
-    <section id="why-us" className="py-24 relative overflow-hidden bg-slate-50/80">
+    <section id="why-us" className="pt-28 pb-24 relative overflow-hidden">
+      <div aria-hidden className="absolute inset-0 grid-texture pointer-events-none" />
       {/* Background Decorative Accents */}
       <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#008080]/5 rounded-full blur-3xl pointer-events-none -z-10" />
       <div className="absolute bottom-10 right-1/4 w-96 h-96 bg-[#FF6600]/5 rounded-full blur-3xl pointer-events-none -z-10" />
@@ -137,10 +139,10 @@ export function WhyWorkWithUs() {
             return (
               <motion.div
                 key={pillar.id}
-                initial={{ opacity: 0, y: 25 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.08 }}
+                initial={{ opacity: 0, y: 28, filter: "blur(8px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: 0.7, delay: (index % 3) * 0.1, ease: [0.22, 1, 0.36, 1] }}
                 className={`group relative bg-white p-7 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between ${pillar.borderColor}`}
               >
                 <div>
@@ -205,11 +207,12 @@ export function WhyWorkWithUs() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 text-white rounded-3xl p-8 md:p-12 shadow-xl relative overflow-hidden"
+          className="bg-white text-slate-900 rounded-3xl p-8 md:p-12 border border-slate-200 shadow-xl shadow-slate-200/60 relative overflow-hidden"
         >
           {/* Subtle Glow inside dark card */}
-          <div className="absolute top-0 right-0 w-80 h-80 bg-[#008080]/20 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-80 h-80 bg-[#FF6600]/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute inset-0 grid-texture pointer-events-none" />
+          <div className="absolute top-0 right-0 w-80 h-80 bg-[#008080]/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-80 h-80 bg-[#FF6600]/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 flex flex-col lg:flex-row gap-10 items-center justify-between">
             <div className="max-w-xl">
@@ -217,12 +220,10 @@ export function WhyWorkWithUs() {
                 <Zap className="w-4 h-4 text-[#FF6600]" />
                 The Noventra Advantage
               </span>
-              <h3 className="text-2xl md:text-3xl font-bold mb-4 text-white">
+              <h3 className="text-2xl md:text-3xl font-bold mb-4 text-slate-900">
                 How We Deliver More Value Than Traditional Agencies
               </h3>
-              <p className="text-slate-300 text-sm md:text-base leading-relaxed mb-6">
-                From initial scoping to long-term scaling, we operate as an extension of your in-house team with radical transparency, dedicated engineering focus, and guaranteed IP ownership.
-              </p>
+              <FocusWords className="text-slate-600 text-base md:text-lg leading-relaxed mb-6" text="From initial scoping to long-term scaling, we operate as an extension of your in-house team with radical transparency, dedicated engineering focus, and guaranteed IP ownership." />
 
               <div className="flex flex-wrap gap-4">
                 <Link
@@ -234,7 +235,7 @@ export function WhyWorkWithUs() {
                 </Link>
                 <Link
                   href="/#services"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/10 hover:bg-white/15 text-white font-semibold text-sm border border-white/20 transition-all backdrop-blur-sm"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm border border-slate-200 transition-all hover:border-[#008080]/40"
                 >
                   <span>Explore Services</span>
                 </Link>
@@ -242,21 +243,21 @@ export function WhyWorkWithUs() {
             </div>
 
             {/* Differentiator Comparison Rows */}
-            <div className="w-full lg:max-w-md bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-md">
-              <h4 className="text-sm font-semibold uppercase tracking-wider text-slate-300 mb-4 pb-2 border-b border-white/10">
+            <div className="w-full lg:max-w-md bg-slate-50/80 border border-slate-200 rounded-2xl p-6 backdrop-blur-md">
+              <h4 className="text-sm font-semibold uppercase tracking-wider text-slate-500 mb-4 pb-2 border-b border-slate-200">
                 NoventraTech vs. Traditional Agencies
               </h4>
               <div className="space-y-4">
                 {advantages.map((item, index) => (
                   <div key={index} className="flex items-start gap-3 text-xs md:text-sm">
-                    <div className="mt-0.5 rounded-full bg-[#008080]/30 text-[#00b3b3] p-1 shrink-0">
+                    <div className="mt-0.5 rounded-full bg-[#008080]/15 text-[#008080] p-1 shrink-0">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                     </div>
                     <div>
-                      <span className="font-semibold text-white block">
+                      <span className="font-semibold text-slate-900 block">
                         {item.noventra}
                       </span>
-                      <span className="text-slate-400 text-xs line-through opacity-80 block mt-0.5">
+                      <span className="text-slate-500 text-xs line-through opacity-80 block mt-0.5">
                         {item.others}
                       </span>
                     </div>
