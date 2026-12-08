@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useInView, useMotionValueEvent, useScroll } from "framer-motion";
 import {
   ArrowRight,
   BarChart3,
@@ -14,7 +15,6 @@ import {
   Clock,
   Coins,
   Database,
-  ExternalLink,
   FileSpreadsheet,
   Globe,
   GraduationCap,
@@ -31,7 +31,6 @@ import {
   ShoppingCart,
   Sparkles,
   Store,
-  Sun,
   Target,
   TriangleAlert,
   Truck,
@@ -42,42 +41,159 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { SectionHeading, Highlight as GradientText } from "@/components/ui/SectionHeading";
+import {
+  BlurIn,
+  DigitRoll,
+  FocusWords,
+  HomeMotionProvider,
+  LetterReveal,
+  Marquee,
+  StackSection,
+  TiltCard,
+} from "@/components/motion";
+import { DemoButton, DemoRequestProvider } from "@/components/solaris/DemoRequest";
 
 /* -------------------------------------------------------------------------- */
-/*  Config                                                                    */
+/*  Brand config — Solaris ERP Brand Identity v1 ("the brand by day")          */
 /* -------------------------------------------------------------------------- */
 
-const DEMO_URL = "https://noventraerp.vercel.app/login";
 const CONTACT_URL = "/#contact";
 
+const NOVA = "#3D7BFF";
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+/** Official mark (gradient on white). Only place it on white grounds; never add glows or shadows. */
+function SolarisMark({ size = 32, className = "" }: { size?: number; className?: string }) {
+  return (
+    <Image
+      src="/solaris/solaris-mark.png"
+      alt="Solaris ERP"
+      width={Math.round(size * (310 / 271))}
+      height={size}
+      className={className}
+    />
+  );
+}
+
+/** Official horizontal lockup (gradient mark + wordmark) on white. Keep it 24px tall or more. */
+function SolarisLockup({ height = 28, className = "" }: { height?: number; className?: string }) {
+  return (
+    <Image
+      src="/solaris/solaris-lockup.png"
+      alt="Solaris ERP"
+      width={Math.round(height * (854 / 169))}
+      height={height}
+      className={className}
+      priority
+    />
+  );
+}
+
 /* -------------------------------------------------------------------------- */
-/*  Small building blocks                                                     */
+/*  Brand building blocks                                                     */
 /* -------------------------------------------------------------------------- */
 
-function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
+/** Orbit lines — the brand's graphic device: concentric stadiums tilted 38°. */
+function OrbitLines({ className = "", withDot = true }: { className?: string; withDot?: boolean }) {
+  // Stadiums centred at (500, 500) in a 1000×1000 box, tilted −38° (lower left → upper right)
+  const rings = [
+    { w: 900, h: 300 },
+    { w: 680, h: 220 },
+    { w: 460, h: 140 },
+  ];
+  const stadium = ({ w, h }: { w: number; h: number }) => {
+    const x = 500 - w / 2;
+    const y = 500 - h / 2;
+    const r = h / 2;
+    return `M ${x + r} ${y} H ${x + w - r} A ${r} ${r} 0 0 1 ${x + w - r} ${y + h} H ${x + r} A ${r} ${r} 0 0 1 ${x + r} ${y} Z`;
+  };
+
+  return (
+    <div aria-hidden className={`pointer-events-none ${className}`}>
+      <div className="relative w-full h-full" style={{ transform: "rotate(-38deg)" }}>
+        <svg viewBox="0 0 1000 1000" className="absolute inset-0 w-full h-full overflow-visible">
+          {rings.map((r, i) => (
+            <path
+              key={i}
+              d={stadium(r)}
+              pathLength={1}
+              className="draw-line"
+              style={{ animationDelay: `${0.3 + i * 0.25}s` }}
+              fill="none"
+              stroke="#CBD3E1"
+              strokeWidth="1.2"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+        </svg>
+        {withDot && (
+          <span
+            className="orbit-dot absolute left-0 top-0 w-2.5 h-2.5 -ml-[5px] -mt-[5px] rounded-full"
+            style={{
+              background: NOVA,
+              offsetPath: `path("${stadium(rings[1])}")`,
+              ["--orbit-dot-duration" as string]: "22s",
+            }}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Highlight({ children }: { children: ReactNode }) {
+  return <span className="text-[#3D7BFF]">{children}</span>;
+}
+
+function BrandHeading({
+  eyebrow,
+  title,
+  description,
+  align = "center",
+  className = "",
+}: {
+  eyebrow: string;
+  title: ReactNode;
+  description?: string;
+  align?: "center" | "left";
+  className?: string;
+}) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.55, delay, ease: "easeOut" }}
-      className={className}
+      initial={{ opacity: 0, y: 24, filter: "blur(10px)" }}
+      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.8, ease: EASE }}
+      className={`max-w-3xl ${className.includes("mb-") ? "" : "mb-14"} ${align === "center" ? "mx-auto text-center" : ""} ${className}`}
     >
-      {children}
+      <span className="font-label inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.24em] text-[#3D7BFF] mb-4">
+        <span className="h-px w-6 bg-[#3D7BFF]/50" />
+        {eyebrow}
+      </span>
+      <h2 className="text-3xl sm:text-4xl md:text-[2.7rem] font-semibold leading-[1.15] text-[#0A0F1A]">{title}</h2>
+      {description && <p className="mt-5 text-base sm:text-lg leading-relaxed text-slate-600">{description}</p>}
     </motion.div>
   );
 }
 
-function PrimaryButton({ href, children }: { href: string; children: ReactNode }) {
+/** "Book a Free Demo": opens the demo request form popup. */
+function BookDemoButton() {
   return (
-    <Link
-      href={href}
-      className="group inline-flex items-center justify-center px-7 py-4 rounded-xl bg-gradient-to-r from-[#FF6600] to-[#e65c00] text-white font-semibold transition-all duration-300 shadow-[0_8px_25px_-5px_rgba(255,102,0,0.45)] hover:shadow-[0_12px_30px_-5px_rgba(255,102,0,0.6)] hover:-translate-y-0.5"
+    <DemoButton className="inline-flex items-center justify-center px-7 py-4 rounded-xl bg-[#1F4FD8] hover:bg-[#3D7BFF] text-white font-semibold transition-all duration-300 shadow-[0_10px_30px_-10px_rgba(31,79,216,0.6)] hover:-translate-y-0.5">
+      Book a Free Demo
+    </DemoButton>
+  );
+}
+
+function IconTile({ icon: Icon, solid = false }: { icon: LucideIcon; solid?: boolean }) {
+  return (
+    <div
+      className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${
+        solid ? "bg-[#3D7BFF] text-white" : "bg-[#3D7BFF]/10 text-[#3D7BFF] group-hover:bg-[#3D7BFF] group-hover:text-white"
+      }`}
     >
-      {children}
-      <ArrowRight className="ml-2 w-5 h-5 transition-transform group-hover:translate-x-1" />
-    </Link>
+      <Icon className="w-6 h-6" />
+    </div>
   );
 }
 
@@ -100,30 +216,26 @@ function DashboardMockup() {
 
   return (
     <div className="relative">
-      <div className="absolute -inset-4 bg-gradient-to-tr from-[#008080]/25 via-amber-200/30 to-[#FF6600]/25 rounded-[2rem] blur-2xl" />
-      <div className="relative rounded-2xl border border-slate-200/80 bg-white shadow-2xl shadow-slate-300/40 overflow-hidden">
+      <div className="relative rounded-2xl border border-slate-200 bg-white shadow-[0_40px_80px_-30px_rgba(10,15,26,0.25)] overflow-hidden">
         {/* Window bar */}
-        <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-100 bg-slate-50/80">
-          <span className="w-2.5 h-2.5 rounded-full bg-red-400" />
-          <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-          <span className="ml-3 text-[11px] font-mono text-slate-400 truncate">app.solaris-erp / dashboard</span>
+        <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-100 bg-[#F4F6FA]">
+          <span className="w-2.5 h-2.5 rounded-full bg-slate-300" />
+          <span className="w-2.5 h-2.5 rounded-full bg-slate-300" />
+          <span className="w-2.5 h-2.5 rounded-full bg-slate-300" />
+          <span className="font-label ml-3 text-[11px] text-[#8E99AA] truncate">app.solaris-erp / dashboard</span>
         </div>
 
         <div className="flex">
           {/* Sidebar */}
-          <aside className="hidden sm:flex flex-col gap-1 w-40 shrink-0 border-r border-slate-100 p-3 bg-slate-50/50">
-            <div className="flex items-center gap-2 px-2 pb-3 mb-1 border-b border-slate-100">
-              <span className="w-6 h-6 rounded-lg bg-gradient-to-br from-amber-400 to-[#FF6600] flex items-center justify-center">
-                <Sun className="w-3.5 h-3.5 text-white" />
-              </span>
-              <span className="text-xs font-black text-slate-900 tracking-tight">SOLARIS</span>
+          <aside className="hidden sm:flex flex-col gap-1 w-44 shrink-0 border-r border-slate-100 p-3 bg-white">
+            <div className="px-2 pb-3 mb-1 border-b border-slate-100">
+              <SolarisLockup height={24} />
             </div>
             {sidebar.map((item) => (
               <div
                 key={item.label}
                 className={`flex items-center gap-2 px-2 py-1.5 rounded-md text-[11px] font-medium ${
-                  item.active ? "bg-[#008080] text-white shadow-sm" : "text-slate-500"
+                  item.active ? "bg-[#3D7BFF] text-white" : "text-slate-500"
                 }`}
               >
                 <item.icon className="w-3.5 h-3.5" />
@@ -141,8 +253,8 @@ function DashboardMockup() {
                 { label: "Receivables", value: "৳ 6,14,900", delta: "-4.1%", tone: "text-emerald-600" },
               ].map((kpi) => (
                 <div key={kpi.label} className="rounded-lg border border-slate-100 p-2.5">
-                  <div className="text-[10px] text-slate-400 truncate">{kpi.label}</div>
-                  <div className="text-sm font-black text-slate-900 mt-0.5 truncate">{kpi.value}</div>
+                  <div className="text-[10px] text-[#8E99AA] truncate">{kpi.label}</div>
+                  <div className="text-sm font-bold text-[#0A0F1A] mt-0.5 truncate">{kpi.value}</div>
                   <div className={`text-[10px] font-semibold ${kpi.tone}`}>{kpi.delta}</div>
                 </div>
               ))}
@@ -151,7 +263,7 @@ function DashboardMockup() {
             <div className="rounded-lg border border-slate-100 p-3">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[11px] font-bold text-slate-700">Revenue · last 12 months</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#008080]/10 text-[#008080] font-semibold">Live</span>
+                <span className="font-label text-[10px] px-1.5 py-0.5 rounded bg-[#3D7BFF]/10 text-[#3D7BFF] font-semibold">LIVE</span>
               </div>
               <div className="flex items-end gap-1.5 h-20">
                 {bars.map((h, i) => (
@@ -159,8 +271,8 @@ function DashboardMockup() {
                     key={i}
                     initial={{ height: 0 }}
                     animate={{ height: `${h}%` }}
-                    transition={{ duration: 0.6, delay: 0.4 + i * 0.04 }}
-                    className={`flex-1 rounded-t ${i === bars.length - 2 ? "bg-[#FF6600]" : "bg-gradient-to-t from-[#008080] to-teal-400"}`}
+                    transition={{ duration: 0.7, delay: 1.2 + i * 0.05, ease: EASE }}
+                    className={`flex-1 rounded-t ${i === bars.length - 2 ? "bg-[#1F4FD8]" : "bg-[#A9C6FF]"}`}
                   />
                 ))}
               </div>
@@ -169,7 +281,7 @@ function DashboardMockup() {
             <div className="rounded-lg border border-slate-100 divide-y divide-slate-100">
               {[
                 { t: "POS #10482 · Walk-in Buyer", s: "Paid · Card", c: "text-emerald-600" },
-                { t: "PO-2291 · Supplier received", s: "Stock +240", c: "text-[#008080]" },
+                { t: "PO-2291 · Supplier received", s: "Stock +240", c: "text-[#3D7BFF]" },
                 { t: "Lead → Quotation · Q-0187", s: "Pending", c: "text-amber-600" },
               ].map((row) => (
                 <div key={row.t} className="flex items-center justify-between px-3 py-2 text-[11px]">
@@ -186,26 +298,26 @@ function DashboardMockup() {
       <motion.div
         animate={{ y: [0, -8, 0] }}
         transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
-        className="absolute -top-5 -right-3 sm:-right-6 hidden sm:flex items-center gap-2 bg-white px-3.5 py-2.5 rounded-xl shadow-xl border border-slate-100"
+        className="absolute -top-5 -right-3 lg:-right-24 hidden sm:flex items-center gap-2 bg-white px-3.5 py-2.5 rounded-xl shadow-xl shadow-slate-300/40 border border-slate-100"
       >
-        <span className="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
+        <span className="p-1.5 rounded-lg bg-[#3D7BFF]/10 text-[#3D7BFF]">
           <PackageCheck className="w-4 h-4" />
         </span>
         <div className="text-[11px] leading-tight">
-          <div className="font-bold text-slate-900">Stock auto-updated</div>
+          <div className="font-bold text-[#0A0F1A]">Stock auto-updated</div>
           <div className="text-slate-500">from every sale</div>
         </div>
       </motion.div>
       <motion.div
         animate={{ y: [0, 8, 0] }}
         transition={{ repeat: Infinity, duration: 5, ease: "easeInOut", delay: 1 }}
-        className="absolute -bottom-5 -left-3 sm:-left-6 hidden sm:flex items-center gap-2 bg-white px-3.5 py-2.5 rounded-xl shadow-xl border border-slate-100"
+        className="absolute -bottom-5 -left-3 lg:-left-24 hidden sm:flex items-center gap-2 bg-white px-3.5 py-2.5 rounded-xl shadow-xl shadow-slate-300/40 border border-slate-100"
       >
-        <span className="p-1.5 rounded-lg bg-orange-50 text-[#FF6600]">
+        <span className="p-1.5 rounded-lg bg-[#3D7BFF]/10 text-[#3D7BFF]">
           <ShieldCheck className="w-4 h-4" />
         </span>
         <div className="text-[11px] leading-tight">
-          <div className="font-bold text-slate-900">Role-based access</div>
+          <div className="font-bold text-[#0A0F1A]">Role-based access</div>
           <div className="text-slate-500">+ full system logs</div>
         </div>
       </motion.div>
@@ -214,93 +326,124 @@ function DashboardMockup() {
 }
 
 function HeroSection() {
+  const enter = (delay: number) => ({
+    initial: { opacity: 0, y: 14, filter: "blur(6px)" },
+    animate: { opacity: 1, y: 0, filter: "blur(0px)" },
+    transition: { duration: 0.65, delay, ease: EASE },
+  });
+
   return (
-    <section className="relative pt-32 lg:pt-40 pb-20 lg:pb-28 overflow-hidden bg-gradient-to-b from-amber-50/60 via-white to-slate-50">
-      {/* Sun glow + grid */}
-      <div aria-hidden className="absolute inset-0 pointer-events-none">
-        <div className="absolute -top-40 right-[-10%] w-[640px] h-[640px] rounded-full bg-[radial-gradient(circle,rgba(255,170,60,0.35),rgba(255,102,0,0.08)_45%,transparent_70%)]" />
-        <div className="absolute top-1/2 -left-40 w-[480px] h-[480px] rounded-full bg-[#008080]/10 blur-[120px]" />
-        <div
-          className="absolute inset-0 opacity-[0.04]"
-          style={{ backgroundImage: "radial-gradient(circle at 1px 1px, #0f172a 1px, transparent 0)", backgroundSize: "32px 32px" }}
-        />
-      </div>
+    <section className="relative pt-32 lg:pt-40 pb-28 overflow-hidden bg-white">
+      {/* Soft Nova light + faint grid, as on the home hero (backdrop only, never on the mark) */}
+      <div
+        aria-hidden
+        className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_60%_45%_at_50%_0%,rgba(61,123,255,0.12),transparent_70%),radial-gradient(ellipse_45%_35%_at_90%_15%,rgba(169,198,255,0.22),transparent_70%),linear-gradient(to_bottom,#F4F6FA,#ffffff_60%)]"
+      />
+      <div aria-hidden className="absolute inset-0 pointer-events-none grid-texture grid-texture--nova" />
+      <OrbitLines className="absolute -right-[20%] -top-[10%] w-[900px] h-[900px] opacity-90" />
+      <OrbitLines className="absolute -left-[30%] top-[35%] w-[800px] h-[800px] opacity-60 hidden lg:block" withDot={false} />
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <div className="grid lg:grid-cols-12 gap-14 lg:gap-10 items-center">
-          <div className="lg:col-span-6">
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 border border-amber-200 shadow-sm mb-6"
-            >
-              <Sun className="w-4 h-4 text-[#FF6600]" />
-              <span className="text-xs sm:text-sm font-semibold text-slate-800">
-                Solaris ERP <span className="text-slate-400 font-normal">by NoventraTech</span>
-              </span>
-            </motion.div>
+        <div className="max-w-4xl mx-auto text-center flex flex-col items-center">
+          <motion.div
+            {...enter(0)}
+            className="inline-flex items-center gap-3 px-4 py-2.5 rounded-full bg-white border border-slate-200 mb-8"
+          >
+            <SolarisLockup height={24} />
+            <span className="font-label text-[11px] uppercase tracking-[0.2em] text-[#8E99AA] border-l border-slate-200 pl-3">
+              by NoventraTech
+            </span>
+          </motion.div>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="text-4xl sm:text-5xl lg:text-[3.6rem] font-black tracking-tight text-slate-900 leading-[1.08] mb-6"
-            >
-              Run your whole business from <GradientText>one bright command center</GradientText>
-            </motion.h1>
+          <LetterReveal
+            delay={0.15}
+            highlightColor={NOVA}
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.2rem] font-semibold text-[#0A0F1A] leading-[1.06] mb-7"
+            segments={[{ text: "Run your whole business from " }, { text: "one bright command center", highlight: true }]}
+          />
 
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="text-base sm:text-lg text-slate-600 leading-relaxed mb-8 max-w-xl"
-            >
-              Solaris ERP connects sales &amp; POS, inventory, purchasing, CRM, HR &amp; payroll, finance and reporting in
-              one cloud platform, so every team works from the same live numbers.
-            </motion.p>
+          <motion.p {...enter(0.75)} className="text-base sm:text-lg md:text-xl text-slate-600 leading-relaxed mb-9 max-w-2xl">
+            Solaris ERP connects sales &amp; POS, inventory, purchasing, CRM, HR &amp; payroll, finance and reporting in one
+            cloud platform, so every team works from the same live numbers.
+          </motion.p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="flex flex-col sm:flex-row gap-4 mb-10"
-            >
-              <PrimaryButton href={CONTACT_URL}>Book a Free Demo</PrimaryButton>
-              <a
-                href={DEMO_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center px-7 py-4 rounded-xl bg-white border border-slate-200 text-slate-800 font-semibold shadow-sm hover:border-slate-300 hover:shadow-md hover:-translate-y-0.5 transition-all"
-              >
-                Open Live Product
-                <ExternalLink className="ml-2 w-4 h-4 text-[#008080]" />
-              </a>
-            </motion.div>
+          <motion.div {...enter(0.85)} className="flex flex-col sm:flex-row gap-4 mb-9 w-full sm:w-auto">
+            <BookDemoButton />
+          </motion.div>
 
-            <motion.ul
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.45 }}
-              className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-slate-600"
-            >
-              {["10+ integrated modules", "Cloud-based, any device", "Multi-currency"].map((t) => (
-                <li key={t} className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#008080]" />
-                  {t}
-                </li>
-              ))}
-            </motion.ul>
-          </div>
+          <motion.ul {...enter(0.95)} className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium text-slate-600">
+            {["10+ integrated modules", "Cloud-based, any device", "Multi-currency"].map((t) => (
+              <li key={t} className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-[#3D7BFF]" />
+                {t}
+              </li>
+            ))}
+          </motion.ul>
+        </div>
+
+        <div className="relative mt-20">
+          {/* Connector lines drawing into the product, like the home hero */}
+          <svg
+            aria-hidden
+            viewBox="0 0 1200 260"
+            preserveAspectRatio="none"
+            className="hidden md:block absolute -top-20 left-0 w-full h-[260px] pointer-events-none"
+          >
+            <path pathLength={1} className="draw-line" style={{ animationDelay: "1.1s" }} d="M600 0 C 600 90, 220 70, 140 230" fill="none" stroke={NOVA} strokeOpacity="0.35" strokeWidth="1.5" />
+            <path pathLength={1} className="draw-line" style={{ animationDelay: "1.25s" }} d="M600 0 C 600 90, 980 70, 1060 230" fill="none" stroke="#1F4FD8" strokeOpacity="0.3" strokeWidth="1.5" />
+            <path pathLength={1} className="draw-line" style={{ animationDelay: "1.4s" }} d="M600 0 L 600 80" fill="none" stroke={NOVA} strokeOpacity="0.3" strokeWidth="1.5" />
+            <circle cx="140" cy="230" r="4" fill={NOVA} className="draw-line" style={{ animationDelay: "2s" }} />
+            <circle cx="1060" cy="230" r="4" fill="#1F4FD8" className="draw-line" style={{ animationDelay: "2s" }} />
+          </svg>
 
           <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="lg:col-span-6"
+            initial={{ opacity: 0, y: 60, scale: 0.96, filter: "blur(10px)" }}
+            animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+            transition={{ duration: 1, delay: 0.9, ease: EASE }}
+            className="relative max-w-4xl mx-auto text-left"
           >
             <DashboardMockup />
           </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Product facts strip under the hero, mirroring the home page HeroStats. */
+function HeroStats() {
+  const stats = [
+    { icon: Boxes, value: "11", label: "Integrated modules", sub: "Sales to payroll" },
+    { icon: Database, value: "1", label: "Shared database", sub: "One source of truth" },
+    { icon: Wallet, value: "3+", label: "Payment methods", sub: "Cash, card & bank" },
+    { icon: Globe, value: "24/7", label: "Cloud access", sub: "Any device, anywhere" },
+  ];
+
+  return (
+    <section aria-label="Solaris ERP at a glance" className="relative z-10 pt-4">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-slate-200/80 rounded-2xl overflow-hidden border border-slate-200/80">
+          {stats.map((s, i) => (
+            <motion.div
+              key={s.label}
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.45, delay: i * 0.08 }}
+              className="flex items-center gap-4 bg-white px-4 sm:px-6 py-7"
+            >
+              <div className="hidden sm:flex w-12 h-12 shrink-0 rounded-xl bg-[#3D7BFF]/10 text-[#3D7BFF] items-center justify-center">
+                <s.icon className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="text-2xl sm:text-3xl font-semibold text-[#0A0F1A] leading-none [font-family:var(--font-sora)]">
+                  <DigitRoll value={s.value} />
+                </div>
+                <div className="text-sm font-semibold text-[#0A0F1A] mt-1.5">{s.label}</div>
+                <div className="text-xs text-slate-500 mt-0.5">{s.sub}</div>
+              </div>
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>
@@ -337,36 +480,38 @@ function AudienceSection() {
   const roles = ["Business owners", "Operations managers", "Accountants", "Sales teams", "HR managers", "Store staff"];
 
   return (
-    <section id="who-its-for" className="py-24 bg-slate-50">
+    <section id="who-its-for" className="pt-28 pb-24">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading
+        <BrandHeading
           eyebrow="Who Solaris is for"
-          title={<>Built for businesses that have <GradientText>outgrown spreadsheets</GradientText></>}
+          title={<>Built for businesses that have <Highlight>outgrown spreadsheets</Highlight></>}
           description="Solaris ERP suits growing companies that sell, stock, buy and employ, and need it all to add up."
         />
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {audiences.map((a, i) => (
-            <Reveal key={a.title} delay={i * 0.08}>
-              <div className="group h-full p-6 rounded-2xl bg-white border border-slate-200/80 hover:border-[#008080]/40 hover:shadow-xl hover:shadow-slate-200/60 hover:-translate-y-1 transition-all duration-300">
-                <div className="w-12 h-12 rounded-xl bg-[#008080]/10 text-[#008080] flex items-center justify-center mb-5 group-hover:bg-[#008080] group-hover:text-white transition-colors">
-                  <a.icon className="w-6 h-6" />
+            <BlurIn key={a.title} delay={i * 0.08}>
+              <TiltCard className="group h-full p-6 rounded-2xl bg-white border border-slate-200 hover:border-[#3D7BFF]/40 hover:shadow-xl hover:shadow-slate-200/60 transition-[box-shadow,border-color] duration-300">
+                <div className="mb-5">
+                  <IconTile icon={a.icon} />
                 </div>
-                <h3 className="font-bold text-slate-900 mb-2">{a.title}</h3>
+                <h3 className="font-semibold text-[#0A0F1A] mb-2">{a.title}</h3>
                 <p className="text-sm text-slate-600 leading-relaxed">{a.text}</p>
-              </div>
-            </Reveal>
+              </TiltCard>
+            </BlurIn>
           ))}
         </div>
+      </div>
 
-        <Reveal delay={0.2} className="mt-10 flex flex-wrap items-center justify-center gap-3">
-          <span className="text-sm font-semibold text-slate-500 mr-1">Made for:</span>
-          {roles.map((r) => (
-            <span key={r} className="px-4 py-1.5 rounded-full bg-white border border-slate-200 text-sm font-medium text-slate-700">
+      <div className="mt-12">
+        <p className="font-label text-center text-[11px] uppercase tracking-[0.24em] text-[#8E99AA] mb-4">Made for</p>
+        <Marquee duration={30}>
+          {[...roles, ...roles].map((r, i) => (
+            <span key={`${r}-${i}`} className="px-5 py-2 rounded-full bg-white border border-slate-200 text-sm font-medium text-slate-700 whitespace-nowrap">
               {r}
             </span>
           ))}
-        </Reveal>
+        </Marquee>
       </div>
     </section>
   );
@@ -387,28 +532,25 @@ function ProblemsSection() {
   ];
 
   return (
-    <section id="problems" className="py-24 bg-slate-950 relative overflow-hidden">
-      <div aria-hidden className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] rounded-full bg-[#FF6600]/10 blur-[140px]" />
-      </div>
+    <section id="problems" className="pt-28 pb-24 relative overflow-hidden">
+      <OrbitLines className="absolute -left-[15%] -top-[20%] w-[700px] h-[700px] opacity-70" withDot={false} />
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <SectionHeading
-          dark
+        <BrandHeading
           eyebrow="The problem"
           title="Growing businesses run into the same walls"
           description="If any of these sound familiar, your tools are slowing you down."
         />
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {problems.map((p, i) => (
-            <Reveal key={p.title} delay={i * 0.06}>
-              <div className="h-full p-6 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#FF6600]/40 hover:bg-white/[0.05] transition-colors">
-                <div className="w-11 h-11 rounded-xl bg-[#FF6600]/15 text-[#FF8533] flex items-center justify-center mb-4">
+            <BlurIn key={p.title} delay={(i % 3) * 0.08}>
+              <div className="h-full p-6 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 hover:shadow-lg transition-all">
+                <div className="w-11 h-11 rounded-xl bg-[#F4F6FA] border border-slate-200 text-[#1A2230] flex items-center justify-center mb-4">
                   <p.icon className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-white mb-2">{p.title}</h3>
-                <p className="text-sm text-slate-400 leading-relaxed">{p.text}</p>
+                <h3 className="font-semibold text-[#0A0F1A] mb-2">{p.title}</h3>
+                <p className="text-sm text-slate-600 leading-relaxed">{p.text}</p>
               </div>
-            </Reveal>
+            </BlurIn>
           ))}
         </div>
       </div>
@@ -431,49 +573,50 @@ function SolutionSection() {
   ];
 
   return (
-    <section id="solution" className="py-24 bg-white">
+    <section id="solution" className="pt-28 pb-24">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-5 lg:sticky lg:top-32">
-            <SectionHeading
+            <BrandHeading
               align="left"
               eyebrow="The Solaris solution"
-              title={<>Everything connected. <GradientText>Nothing lost.</GradientText></>}
+              title={<>Everything connected. <Highlight>Nothing lost.</Highlight></>}
               description="Solaris ERP replaces scattered tools with one platform that covers the entire business, from the first lead to the final report."
             />
-            <Reveal delay={0.1}>
-              <div className="rounded-2xl bg-gradient-to-br from-[#008080] to-teal-800 p-6 text-white shadow-xl shadow-teal-900/20">
-                <div className="flex items-center gap-3 mb-4">
-                  <Sparkles className="w-5 h-5 text-amber-300" />
-                  <span className="font-bold">What changes on day one</span>
+            <BlurIn delay={0.1}>
+              <div className="relative overflow-hidden rounded-2xl bg-[#3D7BFF] p-6 text-white">
+                <OrbitLines className="absolute -right-24 -top-24 w-80 h-80 opacity-30 [&_path]:stroke-white" withDot={false} />
+                <div className="relative flex items-center gap-3 mb-4">
+                  <Sparkles className="w-5 h-5" />
+                  <span className="font-semibold">What changes on day one</span>
                 </div>
-                <ul className="space-y-3 text-sm text-teal-50">
+                <ul className="relative space-y-3 text-sm text-white/90">
                   {[
                     "Every team logs in to the same system",
                     "Stock moves the moment something is sold or received",
                     "Owners see today's numbers today, not next month",
                   ].map((t) => (
                     <li key={t} className="flex gap-2.5">
-                      <Check className="w-4 h-4 mt-0.5 text-amber-300 shrink-0" />
+                      <Check className="w-4 h-4 mt-0.5 shrink-0" />
                       {t}
                     </li>
                   ))}
                 </ul>
               </div>
-            </Reveal>
+            </BlurIn>
           </div>
 
           <div className="lg:col-span-7 grid sm:grid-cols-2 gap-5">
             {benefits.map((b, i) => (
-              <Reveal key={b.title} delay={i * 0.06}>
-                <div className="h-full p-6 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:bg-white hover:shadow-lg hover:border-slate-300 transition-all">
-                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-100 to-orange-100 text-[#FF6600] flex items-center justify-center mb-4">
-                    <b.icon className="w-5 h-5" />
+              <BlurIn key={b.title} delay={(i % 2) * 0.08}>
+                <div className="group h-full p-6 rounded-2xl border border-slate-200 bg-white hover:shadow-lg hover:border-[#3D7BFF]/40 transition-all">
+                  <div className="mb-4">
+                    <IconTile icon={b.icon} />
                   </div>
-                  <h3 className="font-bold text-slate-900 mb-2">{b.title}</h3>
+                  <h3 className="font-semibold text-[#0A0F1A] mb-2">{b.title}</h3>
                   <p className="text-sm text-slate-600 leading-relaxed">{b.text}</p>
                 </div>
-              </Reveal>
+              </BlurIn>
             ))}
           </div>
         </div>
@@ -483,52 +626,156 @@ function SolutionSection() {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  5. Connected workflow                                                     */
+/*  5. Connected workflow — "everything orbits one system"                    */
 /* -------------------------------------------------------------------------- */
 
-function WorkflowSection() {
-  const steps = [
-    { icon: Target, module: "CRM", title: "Capture the lead", text: "Leads, campaigns and lead tracking" },
-    { icon: Receipt, module: "Sales", title: "Quote & sell", text: "Quotations become orders or POS sales" },
-    { icon: Boxes, module: "Inventory", title: "Stock adjusts", text: "Warehouse stock updates instantly" },
-    { icon: Truck, module: "Purchasing", title: "Restock", text: "Purchase from suppliers, track lots" },
-    { icon: Wallet, module: "Finance", title: "Money posts", text: "Payments, accounts and transactions" },
-    { icon: UserCog, module: "HRM", title: "People get paid", text: "Commissions, KPIs and payroll" },
-    { icon: BarChart3, module: "Reports", title: "You decide", text: "Live reports across the business" },
-  ];
+const WORKFLOW = [
+  { icon: Target, module: "CRM", title: "Capture the lead", text: "Leads, campaigns and lead tracking" },
+  { icon: Receipt, module: "Sales", title: "Quote & sell", text: "Quotations become orders or POS sales" },
+  { icon: Boxes, module: "Inventory", title: "Stock adjusts", text: "Warehouse stock updates instantly" },
+  { icon: Truck, module: "Purchasing", title: "Restock", text: "Purchase from suppliers, track lots" },
+  { icon: Wallet, module: "Finance", title: "Money posts", text: "Payments, accounts and transactions" },
+  { icon: UserCog, module: "HRM", title: "People get paid", text: "Commissions, KPIs and payroll" },
+  { icon: BarChart3, module: "Reports", title: "You decide", text: "Live reports across the business" },
+];
+
+function WorkflowOrbit() {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { margin: "-20%" });
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const R = 42;
+
+  useEffect(() => {
+    if (!inView || paused) return;
+    const id = setInterval(() => setActive((a) => (a + 1) % WORKFLOW.length), 2600);
+    return () => clearInterval(id);
+  }, [inView, paused]);
+
+  const step = WORKFLOW[active];
 
   return (
-    <section id="workflow" className="py-24 bg-gradient-to-b from-slate-50 to-white overflow-hidden">
+    <div ref={ref} className="relative mx-auto aspect-square w-full max-w-[580px]" onMouseLeave={() => setPaused(false)}>
+      <svg aria-hidden viewBox="0 0 100 100" className="absolute inset-0 w-full h-full">
+        <circle cx="50" cy="50" r={R} fill="none" stroke="#E2E8F0" strokeWidth="0.35" />
+        <circle cx="50" cy="50" r={R} fill="none" stroke={NOVA} strokeWidth="0.45" strokeDasharray="0.8 2" opacity="0.55" />
+      </svg>
+
+      {/* Module orbiting the system */}
+      <div aria-hidden className="absolute inset-[8%] ring-travel" style={{ ["--ring-duration" as string]: "16s" }}>
+        <span className="absolute left-1/2 -top-1.5 -translate-x-1/2 w-3 h-3 rounded-full bg-[#3D7BFF]" />
+      </div>
+
+      {/* The system (centre) */}
+      <div className="absolute inset-[23%] rounded-full bg-white border border-slate-200 shadow-[0_30px_60px_-25px_rgba(10,15,26,0.25)] flex items-center justify-center text-center p-8">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={active}
+            initial={{ opacity: 0, y: 12, filter: "blur(6px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, y: -12, filter: "blur(6px)" }}
+            transition={{ duration: 0.45, ease: EASE }}
+            aria-live="polite"
+          >
+            <div className="flex justify-center mb-4">
+              <SolarisMark size={40} />
+            </div>
+            <div className="font-label text-[11px] tracking-[0.22em] text-[#3D7BFF] mb-1">
+              {String(active + 1).padStart(2, "0")} · {step.module.toUpperCase()}
+            </div>
+            <h3 className="text-2xl font-semibold text-[#0A0F1A] mb-2">{step.title}</h3>
+            <p className="text-sm text-slate-600 leading-relaxed max-w-[210px] mx-auto">{step.text}</p>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      {WORKFLOW.map((s, i) => {
+        const angle = (-90 + (i * 360) / WORKFLOW.length) * (Math.PI / 180);
+        const isActive = i === active;
+        return (
+          <button
+            key={s.title}
+            type="button"
+            onMouseEnter={() => {
+              setPaused(true);
+              setActive(i);
+            }}
+            onFocus={() => {
+              setPaused(true);
+              setActive(i);
+            }}
+            onClick={() => setActive(i)}
+            aria-label={`Step ${i + 1}: ${s.module}, ${s.title}`}
+            className="group absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-2"
+            style={{ left: `${50 + R * Math.cos(angle)}%`, top: `${50 + R * Math.sin(angle)}%` }}
+          >
+            <span
+              className={`w-14 h-14 rounded-2xl flex items-center justify-center border transition-all duration-300 ${
+                isActive
+                  ? "bg-[#3D7BFF] border-[#3D7BFF] text-white scale-110"
+                  : "bg-white border-slate-200 text-[#3D7BFF] shadow-md shadow-slate-200/70 group-hover:border-[#3D7BFF]/50"
+              }`}
+            >
+              <s.icon className="w-6 h-6" />
+            </span>
+            <span
+              className={`font-label text-[11px] uppercase tracking-[0.16em] px-2 py-0.5 rounded-full bg-white whitespace-nowrap ${
+                isActive ? "text-[#0A0F1A]" : "text-[#8E99AA]"
+              }`}
+            >
+              {s.module}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function WorkflowSection() {
+  return (
+    <section id="workflow" className="pt-28 pb-24 overflow-hidden">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading
+        <BrandHeading
           eyebrow="Connected workflow"
-          title={<>One action. <GradientText>Every department updated.</GradientText></>}
+          title={<>One action. <Highlight>Every department updated.</Highlight></>}
           description="In Solaris, data flows from one module to the next on its own, so nobody has to re-enter it."
         />
 
-        <div className="relative">
-          <div aria-hidden className="hidden lg:block absolute top-8 left-[7%] right-[7%] h-0.5 bg-gradient-to-r from-[#008080] via-amber-400 to-[#FF6600] opacity-40" />
-          <motion.div
-            aria-hidden
-            className="hidden lg:block absolute top-[29px] w-3 h-3 rounded-full bg-[#FF6600] shadow-[0_0_12px_4px_rgba(255,102,0,0.5)]"
-            animate={{ left: ["7%", "93%"] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+        <div className="hidden lg:block">
+          <WorkflowOrbit />
+        </div>
+
+        {/* Mobile: vertical line with a travelling pulse */}
+        <ol className="lg:hidden relative ml-6 space-y-6 max-w-xl mx-auto">
+          <span aria-hidden className="absolute -left-px top-2 bottom-2 w-0.5 bg-[#3D7BFF]/25" />
+          <span aria-hidden className="line-travel absolute -left-[5px] w-2.5 h-2.5 rounded-full bg-[#3D7BFF]" />
+          {WORKFLOW.map((s, i) => (
+            <motion.li
+              key={s.title}
+              className="relative pl-10"
+              initial={{ opacity: 0, y: 18, filter: "blur(6px)" }}
+              whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: i * 0.04 }}
+            >
+              <span className="absolute -left-[22px] top-0 w-11 h-11 rounded-xl bg-white border border-slate-200 shadow-md flex items-center justify-center text-[#3D7BFF]">
+                <s.icon className="w-5 h-5" />
+              </span>
+              <span className="font-label text-[11px] tracking-[0.18em] text-[#3D7BFF]">
+                {String(i + 1).padStart(2, "0")} · {s.module.toUpperCase()}
+              </span>
+              <h3 className="font-semibold text-[#0A0F1A]">{s.title}</h3>
+              <p className="text-sm text-slate-600">{s.text}</p>
+            </motion.li>
+          ))}
+        </ol>
+
+        <div className="max-w-2xl mx-auto mt-16 text-center">
+          <FocusWords
+            className="text-2xl sm:text-3xl font-semibold text-[#0A0F1A] leading-snug [font-family:var(--font-sora)]"
+            text="Everything in the business orbits one system."
           />
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-6 lg:gap-4">
-            {steps.map((s, i) => (
-              <Reveal key={s.title} delay={i * 0.07} className="flex flex-col items-center text-center">
-                <div className="relative z-10 w-16 h-16 rounded-2xl bg-white border-2 border-slate-100 shadow-lg shadow-slate-200/70 flex items-center justify-center text-[#008080] mb-4">
-                  <s.icon className="w-7 h-7" />
-                  <span className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-[#FF6600] text-white text-[11px] font-bold flex items-center justify-center">
-                    {i + 1}
-                  </span>
-                </div>
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#FF6600] mb-1">{s.module}</span>
-                <h3 className="font-bold text-slate-900 text-sm mb-1">{s.title}</h3>
-                <p className="text-xs text-slate-500 leading-relaxed">{s.text}</p>
-              </Reveal>
-            ))}
-          </div>
         </div>
       </div>
     </section>
@@ -610,70 +857,180 @@ const MODULES: Module[] = [
   },
 ];
 
-function ModulesSection() {
+function ModuleCard({ mod, index }: { mod: Module; index: number }) {
+  const featured = index === 0;
+  return (
+    <div
+      className={`relative h-full overflow-hidden rounded-3xl border p-8 sm:p-10 flex flex-col ${
+        featured
+          ? "bg-gradient-to-br from-[#EAF1FF] via-white to-[#F4F6FA] border-[#3D7BFF]/30 shadow-2xl shadow-[#3D7BFF]/15"
+          : "bg-gradient-to-br from-[#F4F6FA] via-white to-white border-slate-200 shadow-2xl shadow-slate-300/40"
+      }`}
+    >
+      <div
+        aria-hidden
+        className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[radial-gradient(circle,rgba(61,123,255,0.18),transparent_70%)]"
+      />
+      <div aria-hidden className="absolute inset-0 grid-texture grid-texture--nova opacity-60" />
+      <OrbitLines className="absolute -right-32 -bottom-40 w-[420px] h-[420px] opacity-60" withDot={false} />
+
+      <div className="relative flex-1">
+        <div className="flex items-center gap-3 mb-6">
+          <span className="w-12 h-12 rounded-2xl flex items-center justify-center text-white bg-gradient-to-br from-[#3D7BFF] to-[#1F4FD8] shadow-lg shadow-[#1F4FD8]/25">
+            <mod.icon className="w-6 h-6" />
+          </span>
+          <span className="font-label text-[11px] uppercase tracking-[0.2em] text-[#3D7BFF]">
+            Module {String(index + 1).padStart(2, "0")} / {String(MODULES.length).padStart(2, "0")}
+          </span>
+        </div>
+        <h3 className="text-3xl sm:text-4xl font-semibold text-[#0A0F1A] mb-3">{mod.name}</h3>
+        <p className="text-slate-600 text-lg max-w-md mb-8">{mod.tagline}</p>
+        <ul className="grid sm:grid-cols-2 gap-x-4 gap-y-2.5 mb-10">
+          {mod.features.map((f) => (
+            <li key={f} className="flex items-center gap-2 text-sm font-medium text-slate-700">
+              <CheckCircle2 className="w-4 h-4 text-[#3D7BFF] shrink-0" />
+              {f}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <DemoButton
+        module={mod.name}
+        showArrow={false}
+        className={`relative inline-flex items-center self-start px-6 py-3 rounded-xl font-semibold transition-all hover:-translate-y-0.5 group ${
+          featured ? "bg-[#1F4FD8] hover:bg-[#3D7BFF] text-white shadow-lg shadow-[#1F4FD8]/30" : "bg-[#0A0F1A] text-white hover:bg-[#1F4FD8]"
+        }`}
+      >
+        See {mod.name} in a demo
+        <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+      </DemoButton>
+    </div>
+  );
+}
+
+const MODULES_HEADING = {
+  eyebrow: "Modules",
+  title: (
+    <>
+      {MODULES.length} modules. <Highlight>One login.</Highlight>
+    </>
+  ),
+  description: "Start with the modules you need today and switch on more as you grow.",
+};
+
+/** Desktop: section pins while scrolling and the module deck advances card by card (like the home products deck). */
+function ModulesPinnedDeck() {
+  const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  const mod = MODULES[active];
+  const count = MODULES.length;
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    setActive(Math.min(count - 1, Math.max(0, Math.floor(v * count))));
+  });
+
+  const scrollTo = (i: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const travel = el.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: top + (travel * (i + 0.5)) / count, behavior: "smooth" });
+  };
 
   return (
-    <section id="modules" className="py-24 bg-white">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading
-          eyebrow="Modules"
-          title={<>{MODULES.length} modules. <GradientText>One login.</GradientText></>}
-          description="Start with the modules you need today and switch on more as you grow."
-        />
+    <div ref={ref} className="relative hidden lg:block" style={{ height: `${count * 45 + 40}vh` }}>
+      <div className="sticky top-0 h-screen flex items-center pt-16">
+        <div className="container mx-auto px-8 grid grid-cols-12 gap-10 items-center">
+          {/* Left: heading + progress rail */}
+          <div className="col-span-5">
+            <BrandHeading align="left" className="mb-8" {...MODULES_HEADING} />
 
-        <div className="grid lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-4 flex lg:flex-col gap-2 overflow-x-auto pb-2 lg:pb-0 -mx-4 px-4 lg:mx-0 lg:px-0" role="tablist">
-            {MODULES.map((m, i) => (
-              <button
-                key={m.name}
-                role="tab"
-                aria-selected={active === i}
-                onClick={() => setActive(i)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-semibold whitespace-nowrap transition-all shrink-0 ${
-                  active === i
-                    ? "bg-slate-900 text-white shadow-lg"
-                    : "text-slate-600 hover:bg-slate-100"
-                }`}
-              >
-                <m.icon className={`w-4.5 h-4.5 shrink-0 ${active === i ? "text-amber-300" : "text-[#008080]"}`} />
-                {m.name}
-              </button>
-            ))}
+            <div className="relative pl-8">
+              <div className="absolute left-[7px] top-2 bottom-2 w-0.5 bg-slate-200 rounded-full" />
+              <motion.div
+                className="absolute left-[7px] top-2 bottom-2 w-0.5 origin-top rounded-full bg-gradient-to-b from-[#1F4FD8] to-[#3D7BFF]"
+                style={{ scaleY: scrollYProgress }}
+              />
+              <ul>
+                {MODULES.map((m, i) => (
+                  <li key={m.name}>
+                    <button
+                      type="button"
+                      onClick={() => scrollTo(i)}
+                      aria-current={i === active ? "step" : undefined}
+                      className={`relative flex items-center gap-3 py-1.5 text-left transition-colors ${
+                        i === active ? "text-[#0A0F1A]" : "text-[#8E99AA] hover:text-slate-600"
+                      }`}
+                    >
+                      <span
+                        className={`absolute -left-8 w-4 h-4 rounded-full border-2 transition-all ${
+                          i <= active ? "bg-[#3D7BFF] border-[#3D7BFF] scale-100" : "bg-white border-slate-300 scale-75"
+                        }`}
+                      />
+                      <span className={`font-semibold transition-all ${i === active ? "text-base" : "text-sm"}`}>{m.name}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
-          <div className="lg:col-span-8">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={mod.name}
-                initial={{ opacity: 0, x: 16 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -16 }}
-                transition={{ duration: 0.25 }}
-                className="h-full rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-8 sm:p-10 relative overflow-hidden"
-              >
-                <div aria-hidden className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-[radial-gradient(circle,rgba(255,170,60,0.25),transparent_70%)]" />
-                <div className="relative">
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#008080] to-teal-700 text-white flex items-center justify-center mb-6 shadow-lg shadow-teal-900/20">
-                    <mod.icon className="w-7 h-7" />
-                  </div>
-                  <h3 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2">{mod.name}</h3>
-                  <p className="text-slate-600 mb-8">{mod.tagline}</p>
-                  <ul className="grid sm:grid-cols-2 gap-3">
-                    {mod.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-100">
-                        <CheckCircle2 className="w-5 h-5 text-[#008080] shrink-0" />
-                        <span className="text-sm font-medium text-slate-700">{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </motion.div>
-            </AnimatePresence>
+          {/* Right: stacked deck */}
+          <div className="col-span-7 relative h-[540px]">
+            {MODULES.map((m, i) => {
+              const offset = i - active;
+              return (
+                <motion.div
+                  key={m.name}
+                  className="absolute inset-0"
+                  style={{ zIndex: count - Math.abs(offset) }}
+                  initial={false}
+                  animate={
+                    offset < 0
+                      ? { opacity: 0, y: -80, scale: 0.94, filter: "blur(8px)" }
+                      : {
+                          opacity: offset > 2 ? 0 : 1 - offset * 0.25,
+                          y: offset * 26,
+                          scale: 1 - offset * 0.05,
+                          filter: offset === 0 ? "blur(0px)" : "blur(1.5px)",
+                        }
+                  }
+                  transition={{ duration: 0.6, ease: EASE }}
+                  aria-hidden={offset !== 0}
+                >
+                  <ModuleCard mod={m} index={i} />
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Mobile / tablet: simple stacked list. */
+function ModulesStackedList() {
+  return (
+    <div className="lg:hidden container mx-auto px-4 md:px-8 pt-28 pb-24">
+      <BrandHeading {...MODULES_HEADING} />
+      <div className="space-y-5">
+        {MODULES.map((m, i) => (
+          <BlurIn key={m.name} delay={0.05}>
+            <ModuleCard mod={m} index={i} />
+          </BlurIn>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ModulesSection() {
+  return (
+    <section id="modules" className="relative">
+      <ModulesPinnedDeck />
+      <ModulesStackedList />
     </section>
   );
 }
@@ -717,9 +1074,9 @@ function IndustriesSection() {
   const ind = industries[active];
 
   return (
-    <section id="industries" className="py-24 bg-slate-50">
+    <section id="industries" className="pt-28 pb-24">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading
+        <BrandHeading
           eyebrow="Industry use cases"
           title="One platform, shaped to your industry"
           description="See how businesses like yours put Solaris ERP to work."
@@ -732,10 +1089,10 @@ function IndustriesSection() {
               role="tab"
               aria-selected={active === i}
               onClick={() => setActive(i)}
-              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold border transition-all ${
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold border transition-colors ${
                 active === i
-                  ? "bg-[#008080] text-white border-[#008080] shadow-md shadow-teal-900/20"
-                  : "bg-white text-slate-700 border-slate-200 hover:border-[#008080]/40"
+                  ? "travel-rim travel-rim--nova bg-[#3D7BFF] text-white border-[#3D7BFF]"
+                  : "bg-white text-slate-700 border-slate-200 hover:border-[#3D7BFF]/40"
               }`}
             >
               <item.icon className="w-4 h-4" />
@@ -747,31 +1104,32 @@ function IndustriesSection() {
         <AnimatePresence mode="wait">
           <motion.div
             key={ind.name}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.25 }}
+            initial={{ opacity: 0, y: 14, filter: "blur(8px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, y: -14, filter: "blur(8px)" }}
+            transition={{ duration: 0.35, ease: EASE }}
             className="max-w-5xl mx-auto grid md:grid-cols-2 gap-5"
           >
-            <div className="p-8 rounded-3xl bg-white border border-slate-200">
-              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-red-500 mb-4">
+            <TiltCard className="p-8 rounded-3xl bg-white border border-slate-200">
+              <span className="font-label inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#8E99AA] mb-4">
                 <TriangleAlert className="w-4 h-4" /> The challenge
               </span>
               <p className="text-lg text-slate-700 leading-relaxed">{ind.challenge}</p>
-            </div>
-            <div className="p-8 rounded-3xl bg-gradient-to-br from-[#008080] to-teal-800 text-white">
-              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-300 mb-4">
-                <Sun className="w-4 h-4" /> With Solaris
+            </TiltCard>
+            <TiltCard className="relative overflow-hidden p-8 rounded-3xl bg-[#3D7BFF] text-white">
+              <OrbitLines className="absolute -right-24 -bottom-24 w-80 h-80 opacity-30 [&_path]:stroke-white" withDot={false} />
+              <span className="relative font-label inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-white/80 mb-4">
+                <CheckCircle2 className="w-4 h-4" /> With Solaris
               </span>
-              <p className="text-lg leading-relaxed text-teal-50 mb-6">{ind.solution}</p>
-              <div className="flex flex-wrap gap-2">
+              <p className="relative text-lg leading-relaxed text-white mb-6">{ind.solution}</p>
+              <div className="relative flex flex-wrap gap-2">
                 {ind.modules.map((m) => (
                   <span key={m} className="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold">
                     {m}
                   </span>
                 ))}
               </div>
-            </div>
+            </TiltCard>
           </motion.div>
         </AnimatePresence>
       </div>
@@ -793,31 +1151,36 @@ function ImplementationSection() {
   ];
 
   return (
-    <section id="implementation" className="py-24 bg-white">
+    <section id="implementation" className="pt-28 pb-24">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading
+        <BrandHeading
           eyebrow="How implementation works"
-          title={<>From sign-up to go-live, <GradientText>we handle the heavy lifting</GradientText></>}
+          title={<>From sign-up to go-live, <Highlight>we handle the heavy lifting</Highlight></>}
           description="Our team implements Solaris with you, so your business keeps running while it switches over."
         />
 
         <div className="max-w-4xl mx-auto relative">
-          <div aria-hidden className="absolute left-6 sm:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-[#008080] via-amber-400 to-[#FF6600] opacity-30 sm:-translate-x-1/2" />
+          <div aria-hidden className="absolute left-6 sm:left-1/2 top-0 bottom-0 w-0.5 bg-[#3D7BFF]/20 sm:-translate-x-1/2" />
+          <span
+            aria-hidden
+            className="line-travel absolute left-6 sm:left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-[#3D7BFF]"
+            style={{ animationDuration: "6s" }}
+          />
           <div className="space-y-10">
             {steps.map((s, i) => (
-              <Reveal key={s.title} delay={i * 0.06}>
+              <BlurIn key={s.title} delay={0.05}>
                 <div className={`relative flex items-start gap-6 sm:gap-0 ${i % 2 ? "sm:flex-row-reverse" : ""}`}>
                   <div className={`hidden sm:block sm:w-1/2 ${i % 2 ? "sm:pl-12" : "sm:pr-12 sm:text-right"}`}>
                     <StepCard step={i + 1} title={s.title} text={s.text} />
                   </div>
-                  <div className="relative z-10 shrink-0 w-12 h-12 rounded-2xl bg-white border-2 border-[#008080]/30 shadow-md flex items-center justify-center text-[#008080] sm:absolute sm:left-1/2 sm:-translate-x-1/2">
+                  <div className="relative z-10 shrink-0 w-12 h-12 rounded-2xl bg-white border border-[#3D7BFF]/30 shadow-md flex items-center justify-center text-[#3D7BFF] sm:absolute sm:left-1/2 sm:-translate-x-1/2">
                     <s.icon className="w-5 h-5" />
                   </div>
                   <div className="sm:hidden flex-1">
                     <StepCard step={i + 1} title={s.title} text={s.text} />
                   </div>
                 </div>
-              </Reveal>
+              </BlurIn>
             ))}
           </div>
         </div>
@@ -828,9 +1191,9 @@ function ImplementationSection() {
 
 function StepCard({ step, title, text }: { step: number; title: string; text: string }) {
   return (
-    <div className="p-5 rounded-2xl border border-slate-200/80 bg-slate-50/60">
-      <span className="text-xs font-bold text-[#FF6600] tracking-widest">STEP {String(step).padStart(2, "0")}</span>
-      <h3 className="font-bold text-slate-900 mt-1 mb-1.5">{title}</h3>
+    <div className="p-5 rounded-2xl border border-slate-200 bg-white hover:border-[#3D7BFF]/40 hover:shadow-lg transition-all">
+      <span className="font-label text-[11px] text-[#3D7BFF] tracking-[0.2em]">STEP {String(step).padStart(2, "0")}</span>
+      <h3 className="font-semibold text-[#0A0F1A] mt-1 mb-1.5">{title}</h3>
       <p className="text-sm text-slate-600 leading-relaxed">{text}</p>
     </div>
   );
@@ -864,38 +1227,31 @@ const TESTIMONIALS = [
 
 function TestimonialsSection() {
   return (
-    <section id="testimonials" className="py-24 bg-slate-950 relative overflow-hidden">
-      <div aria-hidden className="absolute inset-0 pointer-events-none">
-        <div className="absolute -bottom-40 right-0 w-[600px] h-[600px] rounded-full bg-[#008080]/20 blur-[140px]" />
-        <div className="absolute -top-20 left-0 w-[400px] h-[400px] rounded-full bg-[#FF6600]/10 blur-[120px]" />
+    <section id="testimonials" className="pt-28 pb-24 relative overflow-hidden">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <BrandHeading eyebrow="Proof" title="What teams say after switching to Solaris" />
       </div>
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <SectionHeading dark eyebrow="Proof" title="What teams say after switching to Solaris" />
-
-        <div className="grid md:grid-cols-3 gap-5">
-          {TESTIMONIALS.map((t, i) => (
-            <Reveal key={i} delay={i * 0.08}>
-              <figure className="h-full flex flex-col p-7 rounded-2xl bg-white/[0.04] border border-white/10">
-                <Quote className="w-8 h-8 text-amber-300/80 mb-5" />
-                <blockquote className="text-slate-200 leading-relaxed flex-1">&ldquo;{t.quote}&rdquo;</blockquote>
-                <figcaption className="mt-6 pt-5 border-t border-white/10 flex items-center gap-3">
-                  <span className="w-10 h-10 rounded-full bg-gradient-to-br from-[#008080] to-[#FF6600] flex items-center justify-center text-white text-sm font-bold">
-                    {t.role
-                      .split(" ")
-                      .map((w) => w[0])
-                      .join("")
-                      .slice(0, 2)}
-                  </span>
-                  <div>
-                    <div className="text-sm font-bold text-white">{t.role}</div>
-                    <div className="text-xs text-slate-400">{t.company}</div>
-                  </div>
-                </figcaption>
-              </figure>
-            </Reveal>
-          ))}
-        </div>
-      </div>
+      <Marquee duration={50}>
+        {[...TESTIMONIALS, ...TESTIMONIALS].map((t, i) => (
+          <figure key={i} className="w-[380px] shrink-0 flex flex-col p-7 rounded-2xl bg-white border border-slate-200">
+            <Quote className="w-7 h-7 text-[#3D7BFF] mb-5" />
+            <blockquote className="text-slate-700 leading-relaxed flex-1">&ldquo;{t.quote}&rdquo;</blockquote>
+            <figcaption className="mt-6 pt-5 border-t border-slate-100 flex items-center gap-3">
+              <span className="w-10 h-10 rounded-full bg-[#3D7BFF] flex items-center justify-center text-white text-sm font-bold">
+                {t.role
+                  .split(" ")
+                  .map((w) => w[0])
+                  .join("")
+                  .slice(0, 2)}
+              </span>
+              <div>
+                <div className="text-sm font-semibold text-[#0A0F1A]">{t.role}</div>
+                <div className="text-xs text-slate-500">{t.company}</div>
+              </div>
+            </figcaption>
+          </figure>
+        ))}
+      </Marquee>
     </section>
   );
 }
@@ -919,50 +1275,53 @@ function ComparisonSection() {
 
   const renderCell = (v: Cell, highlight = false) =>
     v === true ? (
-      <Check className={`w-5 h-5 mx-auto ${highlight ? "text-white" : "text-emerald-500"}`} aria-label="Yes" />
+      <Check className={`w-5 h-5 mx-auto ${highlight ? "text-white" : "text-[#3D7BFF]"}`} aria-label="Yes" />
     ) : v === "partial" ? (
-      <Minus className="w-5 h-5 mx-auto text-amber-500" aria-label="Partial" />
+      <Minus className="w-5 h-5 mx-auto text-[#8E99AA]" aria-label="Partial" />
     ) : (
       <X className="w-5 h-5 mx-auto text-slate-300" aria-label="No" />
     );
 
   return (
-    <section id="compare" className="py-24 bg-white">
+    <section id="compare" className="pt-28 pb-24">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading
+        <BrandHeading
           eyebrow="Competitive alternatives"
-          title={<>Why teams choose Solaris over <GradientText>the alternatives</GradientText></>}
+          title={<>Why teams choose Solaris over <Highlight>the alternatives</Highlight></>}
           description="Spreadsheets are cheap but chaotic. Legacy enterprise ERPs are powerful but slow and costly. Solaris gives you the power without the weight."
         />
 
-        <Reveal className="max-w-5xl mx-auto overflow-x-auto">
+        <BlurIn className="max-w-5xl mx-auto overflow-x-auto">
           <table className="w-full min-w-[640px] border-separate border-spacing-0 text-sm">
             <thead>
               <tr>
-                <th className="text-left p-4 font-semibold text-slate-500 w-[40%]">Capability</th>
+                <th className="font-label text-left p-4 text-[11px] uppercase tracking-[0.18em] font-medium text-[#8E99AA] w-[40%]">Capability</th>
                 <th className="p-4 font-semibold text-slate-700">Spreadsheets &amp; separate apps</th>
                 <th className="p-4 font-semibold text-slate-700">Legacy enterprise ERP</th>
-                <th className="p-4 font-bold text-white bg-[#008080] rounded-t-2xl">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Sun className="w-4 h-4 text-amber-300" /> Solaris ERP
-                  </span>
-                </th>
+                <th className="p-4 font-semibold text-white bg-[#3D7BFF] rounded-t-2xl">Solaris ERP</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r, i) => (
-                <tr key={r.label} className={i % 2 ? "" : "bg-slate-50"}>
+                <motion.tr
+                  key={r.label}
+                  initial={{ opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: i * 0.05 }}
+                  className={i % 2 ? "" : "bg-[#F4F6FA]"}
+                >
                   <td className="p-4 font-medium text-slate-800 rounded-l-xl">{r.label}</td>
                   <td className="p-4 text-center">{renderCell(r.sheets)}</td>
                   <td className="p-4 text-center">{renderCell(r.legacy)}</td>
-                  <td className={`p-4 text-center bg-[#008080] ${i === rows.length - 1 ? "rounded-b-2xl" : ""}`}>
+                  <td className={`p-4 text-center bg-[#3D7BFF] ${i === rows.length - 1 ? "rounded-b-2xl" : ""}`}>
                     {renderCell(r.solaris, true)}
                   </td>
-                </tr>
+                </motion.tr>
               ))}
             </tbody>
           </table>
-        </Reveal>
+        </BlurIn>
       </div>
     </section>
   );
@@ -1002,9 +1361,9 @@ const PLANS = [
 
 function PricingSection() {
   return (
-    <section id="pricing" className="py-24 bg-gradient-to-b from-slate-50 to-amber-50/40">
+    <section id="pricing" className="pt-28 pb-24">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading
+        <BrandHeading
           eyebrow="Pricing"
           title="Simple plans that grow with you"
           description="Pay for what you use. Every plan includes setup help, training and regular updates."
@@ -1012,45 +1371,44 @@ function PricingSection() {
 
         <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto items-stretch">
           {PLANS.map((p, i) => (
-            <Reveal key={p.name} delay={i * 0.08} className="h-full">
-              <div
-                className={`relative h-full flex flex-col p-8 rounded-3xl border transition-all ${
+            <BlurIn key={p.name} delay={i * 0.08} className="h-full">
+              <TiltCard
+                max={4}
+                className={`relative h-full flex flex-col p-8 rounded-3xl bg-white transition-shadow ${
                   p.highlighted
-                    ? "bg-slate-950 text-white border-slate-900 shadow-2xl shadow-slate-900/30 md:-translate-y-3"
-                    : "bg-white border-slate-200 hover:shadow-xl"
+                    ? "border-2 border-[#3D7BFF] shadow-[0_30px_60px_-30px_rgba(61,123,255,0.5)] md:-translate-y-3"
+                    : "border border-slate-200 hover:shadow-xl"
                 }`}
               >
                 {p.highlighted && (
-                  <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-amber-400 to-[#FF6600] text-white text-xs font-bold shadow-md">
+                  <span className="font-label absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-[#3D7BFF] text-white text-[11px] uppercase tracking-[0.16em]">
                     Most popular
                   </span>
                 )}
-                <h3 className={`text-lg font-bold ${p.highlighted ? "text-amber-300" : "text-slate-900"}`}>{p.name}</h3>
-                <p className={`text-sm mt-1.5 mb-6 ${p.highlighted ? "text-slate-400" : "text-slate-500"}`}>{p.description}</p>
+                <h3 className="text-lg font-semibold text-[#0A0F1A]">{p.name}</h3>
+                <p className="text-sm mt-1.5 mb-6 text-slate-500">{p.description}</p>
                 <div className="flex items-baseline gap-1.5 mb-7">
-                  <span className="text-4xl font-black tracking-tight">{p.price}</span>
-                  <span className={`text-sm ${p.highlighted ? "text-slate-400" : "text-slate-500"}`}>/ {p.period}</span>
+                  <span className="text-4xl font-semibold text-[#0A0F1A] [font-family:var(--font-sora)]">{p.price}</span>
+                  <span className="text-sm text-slate-500">/ {p.period}</span>
                 </div>
                 <ul className="space-y-3 mb-8 flex-1">
                   {p.features.map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm">
-                      <CheckCircle2 className={`w-5 h-5 shrink-0 ${p.highlighted ? "text-amber-300" : "text-[#008080]"}`} />
-                      <span className={p.highlighted ? "text-slate-200" : "text-slate-700"}>{f}</span>
+                      <CheckCircle2 className="w-5 h-5 shrink-0 text-[#3D7BFF]" />
+                      <span className="text-slate-700">{f}</span>
                     </li>
                   ))}
                 </ul>
                 <Link
                   href={CONTACT_URL}
                   className={`inline-flex items-center justify-center px-6 py-3.5 rounded-xl font-semibold transition-all ${
-                    p.highlighted
-                      ? "bg-gradient-to-r from-[#FF6600] to-[#e65c00] text-white shadow-lg shadow-orange-500/30 hover:-translate-y-0.5"
-                      : "bg-slate-100 text-slate-900 hover:bg-slate-200"
+                    p.highlighted ? "bg-[#1F4FD8] hover:bg-[#3D7BFF] text-white" : "bg-[#F4F6FA] text-[#0A0F1A] hover:bg-slate-200"
                   }`}
                 >
                   Get a quote <ArrowRight className="ml-2 w-4 h-4" />
                 </Link>
-              </div>
-            </Reveal>
+              </TiltCard>
+            </BlurIn>
           ))}
         </div>
       </div>
@@ -1059,7 +1417,7 @@ function PricingSection() {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  12. Trusted company                                                       */
+/*  12. Trusted company — the maker's logo signs off, it never leads           */
 /* -------------------------------------------------------------------------- */
 
 function TrustedCompanySection() {
@@ -1071,41 +1429,46 @@ function TrustedCompanySection() {
   ];
 
   return (
-    <section id="trusted" className="py-24 bg-white">
+    <section id="trusted" className="pt-28 pb-24">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto rounded-[2rem] border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-teal-50/50 p-8 sm:p-12 lg:p-14 grid lg:grid-cols-2 gap-12 items-center">
-          <Reveal>
-            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#FF6600] mb-4">
-              <span className="h-px w-6 bg-[#FF6600]/50" />
+        <div className="relative overflow-hidden max-w-6xl mx-auto rounded-[2rem] border border-slate-200 bg-white p-8 sm:p-12 lg:p-14 grid lg:grid-cols-2 gap-12 items-center">
+          <OrbitLines className="absolute -right-40 -bottom-40 w-[560px] h-[560px] opacity-60" withDot={false} />
+          <BlurIn className="relative">
+            <span className="font-label inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.24em] text-[#3D7BFF] mb-4">
+              <span className="h-px w-6 bg-[#3D7BFF]/50" />
               Trusted company
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 leading-tight mb-5">
-              Built and backed by <GradientText>NoventraTech</GradientText>
+            <h2 className="text-3xl sm:text-4xl font-semibold text-[#0A0F1A] leading-tight mb-5">
+              Built and backed by <Highlight>NoventraTech</Highlight>
             </h2>
             <p className="text-slate-600 leading-relaxed mb-6">
               Solaris ERP is designed, built and supported by NoventraTech, a software engineering company that has delivered
               SaaS platforms, POS systems and enterprise software for businesses around the world. When you choose Solaris, you
               get a real engineering team behind your ERP.
             </p>
-            <ul className="space-y-2.5">
+            <ul className="space-y-2.5 mb-8">
               {["In-house product & engineering team", "Local onboarding and support", "Continuous updates & new features"].map((t) => (
                 <li key={t} className="flex items-center gap-2.5 text-sm font-medium text-slate-700">
-                  <CheckCircle2 className="w-5 h-5 text-[#008080]" /> {t}
+                  <CheckCircle2 className="w-5 h-5 text-[#3D7BFF]" /> {t}
                 </li>
               ))}
             </ul>
-          </Reveal>
+            <div className="flex items-center gap-4 pt-6 border-t border-slate-100">
+              <span className="font-label text-[11px] uppercase tracking-[0.2em] text-[#8E99AA]">A product by</span>
+              <Image src="/nlogo.png" alt="NoventraTech" width={150} height={40} className="h-9 w-auto" />
+            </div>
+          </BlurIn>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="relative grid grid-cols-2 gap-4">
             {stats.map((s, i) => (
-              <Reveal key={s.label} delay={i * 0.08}>
-                <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm text-center">
-                  <div className="text-3xl sm:text-4xl font-black bg-gradient-to-br from-[#008080] to-[#FF6600] bg-clip-text text-transparent">
-                    {s.value}
+              <BlurIn key={s.label} delay={i * 0.08}>
+                <div className="p-6 rounded-2xl bg-[#F4F6FA] text-center">
+                  <div className="text-3xl sm:text-4xl font-semibold text-[#3D7BFF] [font-family:var(--font-sora)]">
+                    <DigitRoll value={s.value} />
                   </div>
-                  <div className="text-sm font-medium text-slate-600 mt-1">{s.label}</div>
+                  <div className="text-sm font-medium text-slate-600 mt-2">{s.label}</div>
                 </div>
-              </Reveal>
+              </BlurIn>
             ))}
           </div>
         </div>
@@ -1151,22 +1514,22 @@ function FAQSection() {
   ];
 
   return (
-    <section id="faq" className="py-24 bg-slate-50">
+    <section id="faq" className="pt-28 pb-24">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading eyebrow="FAQ" title="Questions, answered" />
+        <BrandHeading eyebrow="FAQ" title="Questions, answered" />
         <div className="max-w-3xl mx-auto space-y-3">
           {faqs.map((f, i) => (
-            <Reveal key={f.q} delay={i * 0.04}>
-              <details className="group rounded-2xl bg-white border border-slate-200 open:border-[#008080]/40 open:shadow-lg open:shadow-slate-200/60 transition-all">
-                <summary className="flex items-center justify-between gap-4 cursor-pointer list-none p-5 sm:p-6 font-semibold text-slate-900 [&::-webkit-details-marker]:hidden">
+            <BlurIn key={f.q} delay={i * 0.04}>
+              <details className="group rounded-2xl bg-white border border-slate-200 open:border-[#3D7BFF]/50 open:shadow-lg open:shadow-slate-200/60 transition-all">
+                <summary className="flex items-center justify-between gap-4 cursor-pointer list-none p-5 sm:p-6 font-semibold text-[#0A0F1A] [&::-webkit-details-marker]:hidden">
                   {f.q}
-                  <span className="shrink-0 w-8 h-8 rounded-full bg-slate-100 group-open:bg-[#008080] group-open:text-white text-slate-500 flex items-center justify-center transition-colors">
-                    <span className="text-lg leading-none group-open:rotate-45 transition-transform">+</span>
+                  <span className="shrink-0 w-9 h-9 rounded-full bg-[#F4F6FA] group-open:bg-[#3D7BFF] group-open:text-white text-slate-500 flex items-center justify-center transition-colors">
+                    <span className="text-xl leading-none transition-transform duration-300 group-open:rotate-45">+</span>
                   </span>
                 </summary>
                 <p className="px-5 sm:px-6 pb-6 -mt-1 text-slate-600 leading-relaxed">{f.a}</p>
               </details>
-            </Reveal>
+            </BlurIn>
           ))}
         </div>
       </div>
@@ -1180,36 +1543,30 @@ function FAQSection() {
 
 function FinalCTASection() {
   return (
-    <section className="py-24 bg-white">
+    <section className="pt-28 pb-28">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <Reveal>
-          <div className="relative max-w-6xl mx-auto rounded-[2rem] overflow-hidden bg-slate-950 px-8 py-16 sm:px-16 sm:py-20 text-center">
-            <div aria-hidden className="absolute inset-0 pointer-events-none">
-              <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[700px] rounded-full bg-[radial-gradient(circle,rgba(255,170,60,0.35),rgba(255,102,0,0.12)_40%,transparent_70%)]" />
-              <div className="absolute bottom-0 left-0 w-80 h-80 rounded-full bg-[#008080]/30 blur-[100px]" />
-            </div>
+        <BlurIn>
+          <div className="relative max-w-6xl mx-auto rounded-[2rem] overflow-hidden bg-white border border-slate-200 px-8 py-16 sm:px-16 sm:py-20 text-center">
+            <OrbitLines className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[1100px] h-[1100px] opacity-80" />
             <div className="relative">
-              <Sun className="w-12 h-12 text-amber-300 mx-auto mb-6" />
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight mb-5 max-w-3xl mx-auto">
+              <div className="flex justify-center mb-8">
+                <SolarisMark size={64} />
+              </div>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold text-[#0A0F1A] leading-tight mb-5 max-w-3xl mx-auto">
                 Ready to bring your business into the light?
               </h2>
-              <p className="text-slate-300 text-lg max-w-2xl mx-auto mb-10">
+              <p className="text-slate-600 text-lg max-w-2xl mx-auto mb-10">
                 See Solaris ERP running on your own workflows. Book a free, no-obligation demo with our team today.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <PrimaryButton href={CONTACT_URL}>Book a Free Demo</PrimaryButton>
-                <a
-                  href={DEMO_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center px-7 py-4 rounded-xl border border-white/20 text-white font-semibold hover:bg-white/10 transition-colors"
-                >
-                  Open Live Product <ExternalLink className="ml-2 w-4 h-4" />
-                </a>
+                <BookDemoButton />
               </div>
+              <p className="font-label mt-10 text-[11px] uppercase tracking-[0.24em] text-[#8E99AA]">
+                Solaris ERP · by NoventraTech
+              </p>
             </div>
           </div>
-        </Reveal>
+        </BlurIn>
       </div>
     </section>
   );
@@ -1221,21 +1578,50 @@ function FinalCTASection() {
 
 export function SolarisLanding() {
   return (
-    <>
+    <HomeMotionProvider>
+      <DemoRequestProvider>
       <HeroSection />
-      <AudienceSection />
-      <ProblemsSection />
-      <SolutionSection />
-      <WorkflowSection />
-      <ModulesSection />
-      <IndustriesSection />
-      <ImplementationSection />
-      <TestimonialsSection />
-      <ComparisonSection />
-      <PricingSection />
-      <TrustedCompanySection />
-      <FAQSection />
-      <FinalCTASection />
-    </>
+      <StackSection className="bg-[#F4F6FA]">
+        <HeroStats />
+        <AudienceSection />
+      </StackSection>
+      <StackSection className="bg-white">
+        <ProblemsSection />
+      </StackSection>
+      <StackSection className="bg-[#F4F6FA]">
+        <SolutionSection />
+      </StackSection>
+      <StackSection className="bg-white">
+        <WorkflowSection />
+      </StackSection>
+      <StackSection className="bg-[#F4F6FA]">
+        <ModulesSection />
+      </StackSection>
+      <StackSection className="bg-white">
+        <IndustriesSection />
+      </StackSection>
+      <StackSection className="bg-[#F4F6FA]">
+        <ImplementationSection />
+      </StackSection>
+      <StackSection className="bg-white">
+        <TestimonialsSection />
+      </StackSection>
+      <StackSection className="bg-[#F4F6FA]">
+        <ComparisonSection />
+      </StackSection>
+      <StackSection className="bg-white">
+        <PricingSection />
+      </StackSection>
+      <StackSection className="bg-[#F4F6FA]">
+        <TrustedCompanySection />
+      </StackSection>
+      <StackSection className="bg-white">
+        <FAQSection />
+      </StackSection>
+      <StackSection className="bg-[#F4F6FA]">
+        <FinalCTASection />
+      </StackSection>
+      </DemoRequestProvider>
+    </HomeMotionProvider>
   );
 }

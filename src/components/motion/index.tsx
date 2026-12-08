@@ -72,11 +72,14 @@ export function LetterReveal({
   className = "",
   delay = 0,
   stagger = 0.022,
+  highlightColor,
 }: {
   segments: Segment[];
   className?: string;
   delay?: number;
   stagger?: number;
+  /** Solid colour for highlighted words. Default: teal-to-orange blend. */
+  highlightColor?: string;
 }) {
   const highlightLength = segments.filter((s) => s.highlight).reduce((n, s) => n + s.text.length, 0);
   let letterIndex = 0;
@@ -92,7 +95,7 @@ export function LetterReveal({
             <span key={`${si}-${wi}`} aria-hidden className="inline-block whitespace-nowrap">
               {[...word].map((char, ci) => {
                 const i = letterIndex++;
-                const color = segment.highlight ? mix(highlightIndex++ / Math.max(1, highlightLength - 1)) : undefined;
+                const color = segment.highlight ? highlightColor ?? mix(highlightIndex++ / Math.max(1, highlightLength - 1)) : undefined;
                 return (
                   <motion.span
                     key={ci}
